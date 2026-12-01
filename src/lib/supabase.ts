@@ -1,0 +1,30 @@
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+
+export const isSupabaseConfigured =
+  Boolean(supabaseUrl) &&
+  Boolean(supabaseAnonKey) &&
+  supabaseUrl.startsWith("https://");
+
+export const supabase: SupabaseClient | null = isSupabaseConfigured
+  ? createClient(supabaseUrl, supabaseAnonKey)
+  : null;
+
+export const STORE_URL =
+  process.env.NEXT_PUBLIC_STORE_URL || "https://www.breakrstore.com.br";
+
+export const INSTAGRAM_URL =
+  process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://www.instagram.com/breakr2025/";
+
+export const DEFAULT_COMPANY_CNPJ =
+  process.env.NEXT_PUBLIC_COMPANY_CNPJ || "CNPJ sob responsabilidade de Breakr Store";
+
+export function buildStoreUtmUrl(source: string, customPath = ""): string {
+  const base = STORE_URL.replace(/\/$/, "") + customPath;
+  const separator = base.includes("?") ? "&" : "?";
+  return `${base}${separator}utm_source=breakr_club&utm_medium=${encodeURIComponent(
+    source
+  )}&utm_campaign=comunidade_gamificada`;
+}
