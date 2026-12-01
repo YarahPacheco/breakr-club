@@ -7,14 +7,17 @@ import {
   UserProfile,
 } from "@/types/database";
 
+const now = Date.now();
+const hour = 3600 * 1000;
+
 export const INITIAL_PROFILES: UserProfile[] = [
   {
     id: "admin-breakr",
-    email: "gestao@breakrstore.com.br",
+    email: "breakr2025@gmail.com",
     username: "breakr.oficial",
     avatarUrl:
       "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=250&auto=format&fit=crop",
-    bio: "CONTA OFICIAL BREAKR // OVERSIZED STREETWEAR • BREAK RULES.",
+    bio: "CONTA OFICIAL BREAKR // Movimento é liberdade. Breakr é atitude!",
     socialUrl: "https://www.breakrstore.com.br",
     role: "admin",
     isBlocked: false,
@@ -28,7 +31,7 @@ export const INITIAL_PROFILES: UserProfile[] = [
     username: "kai.breaks",
     avatarUrl:
       "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=250&auto=format&fit=crop",
-    bio: "SP • Skate de rua, concreto e camiseta larga.",
+    bio: "SP • Skate de rua, concreto e streetwear pesado.",
     socialUrl: "https://behance.net",
     role: "member",
     isBlocked: false,
@@ -80,35 +83,51 @@ export const INITIAL_PROFILES: UserProfile[] = [
   },
 ];
 
-// Ciclo ativo padrão: 15 dias a partir do momento atual
-const fifteenDaysFromNow = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000 + 8 * 3600 * 1000).toISOString();
+const cycleStartIso = new Date(now - 3 * 24 * hour).toISOString();
+const cycleEndIso = new Date(now + 12 * 24 * hour + 6 * hour).toISOString();
 
 export const INITIAL_CYCLES: Cycle[] = [
   {
     id: "cycle-01",
     number: 1,
-    title: "Ciclo #01 — Drop Origem",
+    title: "Ciclo #01 — Estreia Breakr",
     startsAt: "2026-11-01T00:00:00Z",
     endsAt: "2026-11-16T23:59:59Z",
     status: "closed",
-    prizeFirst: "Cupom 50% OFF + Camiseta Oversized Oficial (Arte no Drop)",
+    prizeFirst: "Cupom 50% OFF + Destaque Oficial (Aba 2: chance de virar estampa)",
     prizeSecond: "Cupom 30% OFF + Frete Grátis na Loja Breakr",
-    prizeThird: "Cupom 20% OFF + Destaque Oficial Breakr",
+    prizeThird: "Cupom 20% OFF + Destaque nas Redes Breakr",
   },
   {
     id: "cycle-02",
     number: 2,
-    title: "Ciclo #02 — Temporada Break Rules",
-    startsAt: "2026-11-28T00:00:00Z",
-    endsAt: fifteenDaysFromNow,
+    title: "Ciclo #02 — Atitude Sem Limites",
+    startsAt: cycleStartIso,
+    endsAt: cycleEndIso,
     status: "active",
-    prizeFirst: "Cupom 50% OFF + Peita Oficial (Arte Vencedora Estampada no Drop)",
-    prizeSecond: "Cupom 30% OFF + Frete Grátis em todo o site",
-    prizeThird: "Voucher R$ 50 na Loja Breakr + Destaque Oficial",
+    prizeFirst: "Cupom 50% OFF + Benefício Especial (Aba 2: arte pode virar camiseta oficial)",
+    prizeSecond: "Cupom 30% OFF + Frete Grátis na Loja Breakr",
+    prizeThird: "Voucher de Desconto + Destaque nas Redes Breakr",
   },
 ];
 
 export const INITIAL_POSTS: Post[] = [
+  {
+    id: "p-q4",
+    cycleId: "cycle-02",
+    userId: "u2",
+    username: "mila.traco",
+    userAvatar: INITIAL_PROFILES[2].avatarUrl,
+    universe: "quebre",
+    imageUrl:
+      "https://images.unsplash.com/photo-1502680390469-be75c86b636f?q=80&w=900&auto=format&fit=crop",
+    caption: "Mar pesado às 6h da manhã antes do expediente. Movimento é liberdade!",
+    status: "approved",
+    likes: 76,
+    likedByUserIds: [],
+    createdAt: "há 2h",
+    createdAtMs: now - 2 * hour,
+  },
   {
     id: "p-q1",
     cycleId: "cycle-02",
@@ -118,11 +137,12 @@ export const INITIAL_POSTS: Post[] = [
     universe: "quebre",
     imageUrl:
       "https://images.unsplash.com/photo-1564982752979-3f7bc974d247?q=80&w=900&auto=format&fit=crop",
-    caption: "Sessão noturna no vão central vestindo oversized pesada. Sem ensaio, no limite.",
+    caption: "Sessão noturna no vão central. Sem ensaio, atitude sem limites.",
     status: "approved",
     likes: 148,
     likedByUserIds: ["u2", "u3"],
-    createdAt: "há 4h",
+    createdAt: "há 6h",
+    createdAtMs: now - 6 * hour,
   },
   {
     id: "p-q2",
@@ -133,11 +153,12 @@ export const INITIAL_POSTS: Post[] = [
     universe: "quebre",
     imageUrl:
       "https://images.unsplash.com/photo-1547447134-cd3f5c716030?q=80&w=900&auto=format&fit=crop",
-    caption: "Drop na escadaria de concreto. Quem vive a rua entende o peso do corte.",
+    caption: "Manobra na escadaria de concreto. Quem vive a rua entende a essência.",
     status: "approved",
     likes: 119,
     likedByUserIds: ["u1"],
-    createdAt: "há 9h",
+    createdAt: "há 14h",
+    createdAtMs: now - 14 * hour,
   },
   {
     id: "p-q3",
@@ -148,56 +169,12 @@ export const INITIAL_POSTS: Post[] = [
     universe: "quebre",
     imageUrl:
       "https://images.unsplash.com/photo-1520045892732-304bc3ac5d8e?q=80&w=900&auto=format&fit=crop",
-    caption: " Bowl seco domingo cedo. Atitude Break Rules do início ao fim.",
+    caption: "Bowl seco domingo cedo. Atitude Breakr do início ao fim.",
     status: "approved",
     likes: 94,
     likedByUserIds: [],
     createdAt: "há 1d",
-  },
-  {
-    id: "p-q4",
-    cycleId: "cycle-02",
-    userId: "u2",
-    username: "mila.traco",
-    userAvatar: INITIAL_PROFILES[2].avatarUrl,
-    universe: "quebre",
-    imageUrl:
-      "https://images.unsplash.com/photo-1502680390469-be75c86b636f?q=80&w=900&auto=format&fit=crop",
-    caption: "Mar pesado às 6h da manhã antes do expediente. Quebre a rotina.",
-    status: "approved",
-    likes: 76,
-    likedByUserIds: [],
-    createdAt: "há 2d",
-  },
-  {
-    id: "p-a1",
-    cycleId: "cycle-02",
-    userId: "u2",
-    username: "mila.traco",
-    userAvatar: INITIAL_PROFILES[2].avatarUrl,
-    universe: "arte",
-    imageUrl:
-      "https://images.unsplash.com/photo-1541961017774-22349e4a1262?q=80&w=900&auto=format&fit=crop",
-    caption: 'Arte autoral "CAOS URBANO" — traço brutalista pensado para costas da camiseta oversized preta.',
-    status: "approved",
-    likes: 172,
-    likedByUserIds: ["u1", "u4"],
-    createdAt: "há 5h",
-  },
-  {
-    id: "p-a2",
-    cycleId: "cycle-02",
-    userId: "u4",
-    username: "bruno.ink",
-    userAvatar: INITIAL_PROFILES[4].avatarUrl,
-    universe: "arte",
-    imageUrl:
-      "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=900&auto=format&fit=crop",
-    caption: 'Tipografia rasgada "BREAKR // NO CAGE" em contraste verde-ácido e off-white.',
-    status: "approved",
-    likes: 135,
-    likedByUserIds: ["u2"],
-    createdAt: "há 12h",
+    createdAtMs: now - 28 * hour,
   },
   {
     id: "p-a3",
@@ -208,11 +185,44 @@ export const INITIAL_POSTS: Post[] = [
     universe: "arte",
     imageUrl:
       "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?q=80&w=900&auto=format&fit=crop",
-    caption: "Colagem analógica escaneada em alta resolução para estampa frontal minimalista.",
+    caption: "Colagem analógica escaneada em alta resolução para estampa peito/costas.",
     status: "approved",
     likes: 108,
     likedByUserIds: [],
-    createdAt: "há 1d",
+    createdAt: "há 3h",
+    createdAtMs: now - 3 * hour,
+  },
+  {
+    id: "p-a1",
+    cycleId: "cycle-02",
+    userId: "u2",
+    username: "mila.traco",
+    userAvatar: INITIAL_PROFILES[2].avatarUrl,
+    universe: "arte",
+    imageUrl:
+      "https://images.unsplash.com/photo-1541961017774-22349e4a1262?q=80&w=900&auto=format&fit=crop",
+    caption: 'Arte autoral "CAOS URBANO" — traço brutalista pensado para camiseta preta da Breakr.',
+    status: "approved",
+    likes: 172,
+    likedByUserIds: ["u1", "u4"],
+    createdAt: "há 8h",
+    createdAtMs: now - 8 * hour,
+  },
+  {
+    id: "p-a2",
+    cycleId: "cycle-02",
+    userId: "u4",
+    username: "bruno.ink",
+    userAvatar: INITIAL_PROFILES[4].avatarUrl,
+    universe: "arte",
+    imageUrl:
+      "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=900&auto=format&fit=crop",
+    caption: 'Tipografia "BREAKR // NO MERCY" em contraste ácido e off-white.',
+    status: "approved",
+    likes: 135,
+    likedByUserIds: ["u2"],
+    createdAt: "há 18h",
+    createdAtMs: now - 18 * hour,
   },
   {
     id: "p-pending-1",
@@ -228,34 +238,18 @@ export const INITIAL_POSTS: Post[] = [
     likes: 0,
     likedByUserIds: [],
     createdAt: "há 25min",
+    createdAtMs: now - 1500 * 1000,
   },
 ];
 
+// Ciclo #01 completo: 6 vencedores (Top 1, 2 e 3 de cada uma das 2 abas!)
 export const INITIAL_HALL_OF_FAME: HallOfFameEntry[] = [
+  // ABA 1: NÃO POSTE, QUEBRE (Top 1, 2, 3)
   {
-    id: "hof-1",
+    id: "hof-q1",
     cycleId: "cycle-01",
     cycleNumber: 1,
-    cycleTitle: "Ciclo #01 — Drop Origem",
-    closedAt: "16/11/2026",
-    universe: "arte",
-    rank: 1,
-    postId: "old-a1",
-    username: "bruno.ink",
-    userEmail: "bruno.ink@email.com",
-    userAvatar: INITIAL_PROFILES[4].avatarUrl,
-    imageUrl:
-      "https://images.unsplash.com/photo-1561214115-f2f134cc4912?q=80&w=900&auto=format&fit=crop",
-    caption: 'Estampa "BRIGHT CHAOS" — Eleita pela comunidade e enviada para produção oficial Breakr.',
-    finalLikes: 284,
-    prizeAwarded: "50% OFF + Estampa Oficial Produzida",
-    storeProductUrl: "https://www.breakrstore.com.br/produtos/bright/",
-  },
-  {
-    id: "hof-2",
-    cycleId: "cycle-01",
-    cycleNumber: 1,
-    cycleTitle: "Ciclo #01 — Drop Origem",
+    cycleTitle: "Ciclo #01 — Estreia Breakr",
     closedAt: "16/11/2026",
     universe: "quebre",
     rank: 1,
@@ -267,13 +261,70 @@ export const INITIAL_HALL_OF_FAME: HallOfFameEntry[] = [
       "https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=900&auto=format&fit=crop",
     caption: "Aéreo noturno sobre obstáculo urbano. Mais votada da estreia.",
     finalLikes: 241,
-    prizeAwarded: "Cupom 50% OFF + Kit Breakr",
+    prizeAwarded: "Cupom 50% OFF + Destaque Oficial nas Redes Breakr",
   },
   {
-    id: "hof-3",
+    id: "hof-q2",
     cycleId: "cycle-01",
     cycleNumber: 1,
-    cycleTitle: "Ciclo #01 — Drop Origem",
+    cycleTitle: "Ciclo #01 — Estreia Breakr",
+    closedAt: "16/11/2026",
+    universe: "quebre",
+    rank: 2,
+    postId: "old-q2",
+    username: "jota.vert",
+    userEmail: "jota.ribeiro@email.com",
+    userAvatar: INITIAL_PROFILES[3].avatarUrl,
+    imageUrl:
+      "https://images.unsplash.com/photo-1496483353456-90997957cf99?q=80&w=900&auto=format&fit=crop",
+    caption: "Descida urbana no fim de tarde. 2º lugar na votação.",
+    finalLikes: 189,
+    prizeAwarded: "Cupom 30% OFF + Frete Grátis",
+  },
+  {
+    id: "hof-q3",
+    cycleId: "cycle-01",
+    cycleNumber: 1,
+    cycleTitle: "Ciclo #01 — Estreia Breakr",
+    closedAt: "16/11/2026",
+    universe: "quebre",
+    rank: 3,
+    postId: "old-q3",
+    username: "bruno.ink",
+    userEmail: "bruno.ink@email.com",
+    userAvatar: INITIAL_PROFILES[4].avatarUrl,
+    imageUrl:
+      "https://images.unsplash.com/photo-1502082553048-f009c37129b9?q=80&w=900&auto=format&fit=crop",
+    caption: "Concreto, rua e movimento sem filtro.",
+    finalLikes: 152,
+    prizeAwarded: "Cupom 20% OFF na Loja Breakr",
+  },
+
+  // ABA 2: SUA ARTE NA BREAKR (Top 1, 2, 3)
+  {
+    id: "hof-a1",
+    cycleId: "cycle-01",
+    cycleNumber: 1,
+    cycleTitle: "Ciclo #01 — Estreia Breakr",
+    closedAt: "16/11/2026",
+    universe: "arte",
+    rank: 1,
+    postId: "old-a1",
+    username: "bruno.ink",
+    userEmail: "bruno.ink@email.com",
+    userAvatar: INITIAL_PROFILES[4].avatarUrl,
+    imageUrl:
+      "https://images.unsplash.com/photo-1561214115-f2f134cc4912?q=80&w=900&auto=format&fit=crop",
+    caption: 'Arte "BRIGHT CHAOS" — Eleita em 1º lugar pela comunidade e selecionada para camiseta oficial Breakr.',
+    finalLikes: 284,
+    prizeAwarded: "Cupom 50% OFF + Arte Estampada em Camiseta Oficial",
+    storeProductUrl: "https://www.breakrstore.com.br/produtos/bright/",
+  },
+  {
+    id: "hof-a2",
+    cycleId: "cycle-01",
+    cycleNumber: 1,
+    cycleTitle: "Ciclo #01 — Estreia Breakr",
     closedAt: "16/11/2026",
     universe: "arte",
     rank: 2,
@@ -283,9 +334,27 @@ export const INITIAL_HALL_OF_FAME: HallOfFameEntry[] = [
     userAvatar: INITIAL_PROFILES[2].avatarUrl,
     imageUrl:
       "https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=900&auto=format&fit=crop",
-    caption: 'Série gráfica "UNDERGROUND LINE" — 2º lugar geral de artes.',
+    caption: 'Série gráfica "UNDERGROUND LINE" — 2º lugar na votação de artes.',
     finalLikes: 198,
     prizeAwarded: "Cupom 30% OFF + Frete Grátis",
+  },
+  {
+    id: "hof-a3",
+    cycleId: "cycle-01",
+    cycleNumber: 1,
+    cycleTitle: "Ciclo #01 — Estreia Breakr",
+    closedAt: "16/11/2026",
+    universe: "arte",
+    rank: 3,
+    postId: "old-a3",
+    username: "kai.breaks",
+    userEmail: "kai.voss@email.com",
+    userAvatar: INITIAL_PROFILES[1].avatarUrl,
+    imageUrl:
+      "https://images.unsplash.com/photo-1549490349-8643362247b5?q=80&w=900&auto=format&fit=crop",
+    caption: 'Estudo tipográfico "STYLE & ATTITUDE" para costas.',
+    finalLikes: 164,
+    prizeAwarded: "Cupom 20% OFF na Loja Breakr",
   },
 ];
 
@@ -295,9 +364,9 @@ export const INITIAL_MESSAGES: ContactMessage[] = [
     type: "contact",
     senderName: "Lucas Andrade",
     senderEmail: "lucas.sk8@email.com",
-    subject: "Dúvida sobre tamanho da Oversized G",
+    subject: "Dúvida sobre modelagem da camiseta G",
     message:
-      "Salve equipe Breakr! Curti demais a comunidade. A modelagem G fica bem larga pra quem tem 1,82m?",
+      "Salve equipe Breakr! Curti demais a comunidade. A modelagem G fica bem solta pra quem tem 1,82m?",
     resolved: false,
     createdAt: "Ontem às 19:40",
   },
@@ -305,6 +374,6 @@ export const INITIAL_MESSAGES: ContactMessage[] = [
 
 export const INITIAL_STORE_CLICKS: StoreClickEvent[] = [
   { id: "sc-1", source: "header_cta", createdAt: "2026-11-30T14:00:00Z" },
-  { id: "sc-2", source: "vitrine_drop", createdAt: "2026-11-30T18:20:00Z" },
+  { id: "sc-2", source: "vitrine_home", createdAt: "2026-11-30T18:20:00Z" },
   { id: "sc-3", source: "hall_of_fame_estampa", createdAt: "2026-12-01T10:15:00Z" },
 ];

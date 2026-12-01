@@ -19,12 +19,17 @@ export const INSTAGRAM_URL =
   process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://www.instagram.com/breakr2025/";
 
 export const DEFAULT_COMPANY_CNPJ =
-  process.env.NEXT_PUBLIC_COMPANY_CNPJ || "CNPJ sob responsabilidade de Breakr Store";
+  process.env.NEXT_PUBLIC_COMPANY_CNPJ || "CNPJ: 61.635.212/0001-30";
+
+export const ADMIN_EMAILS = [
+  "breakr2025@gmail.com",
+  "gestao@breakrstore.com.br",
+];
 
 export function buildStoreUtmUrl(source: string, customPath = ""): string {
   const base = STORE_URL.replace(/\/$/, "") + customPath;
   const separator = base.includes("?") ? "&" : "?";
   return `${base}${separator}utm_source=breakr_club&utm_medium=${encodeURIComponent(
     source
-  )}&utm_campaign=comunidade_gamificada`;
+  )}&utm_campaign=comunidade_breakr`;
 }

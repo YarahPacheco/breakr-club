@@ -21,6 +21,7 @@ import {
   INITIAL_STORE_CLICKS,
 } from "@/lib/initialData";
 import {
+  ADMIN_EMAILS,
   buildStoreUtmUrl,
   DEFAULT_COMPANY_CNPJ,
   isSupabaseConfigured,
@@ -56,7 +57,6 @@ interface BreakrContextValue {
   companyCnpj: string;
   updateCompanyCnpj: (cnpj: string) => void;
 
-  // Navegação contextual e Modais
   selectedProfileUsername: string | null;
   openProfile: (username: string) => void;
   selectedPost: Post | null;
@@ -75,11 +75,9 @@ interface BreakrContextValue {
   openContactModal: (type?: "contact" | "report", targetPostId?: string) => void;
   closeContactModal: () => void;
 
-  // Toast de feedback
   toast: string | null;
   notify: (msg: string) => void;
 
-  // Ações de Autenticação e Perfil (LGPD)
   registerUser: (input: RegisterInput) => Promise<{ ok: boolean; error?: string }>;
   loginUser: (identifier: string) => Promise<{ ok: boolean; error?: string }>;
   switchDemoRole: (mode: "visitor" | "member" | "admin") => void;
@@ -92,7 +90,6 @@ interface BreakrContextValue {
   }) => { ok: boolean; error?: string };
   deleteOwnAccount: () => void;
 
-  // Ações da Comunidade e Competição
   toggleLike: (postId: string) => void;
   createPost: (data: {
     universe: Universe;
@@ -103,7 +100,6 @@ interface BreakrContextValue {
   deletePost: (postId: string) => void;
   canUserPostInUniverse: (universe: Universe) => { allowed: boolean; reason?: string };
 
-  // Ações Administrativas
   moderatePost: (postId: string, status: PostStatus) => void;
   toggleBlockUser: (userId: string) => void;
   closeActiveCycleAndArchive: () => void;
@@ -119,13 +115,12 @@ interface BreakrContextValue {
   }) => void;
   toggleResolveMessage: (id: string) => void;
 
-  // Conexão com a Loja Oficial Nuvemshop
   openOfficialStore: (source: string, customUrl?: string) => void;
 }
 
 const BreakrContext = createContext<BreakrContextValue | null>(null);
 
-const STORAGE_KEY = "breakr_club_mvp_v1";
+const STORAGE_KEY = "breakr_club_mvp_v2";
 
 export function BreakrProvider({ children }: { children: React.ReactNode }) {
   const [view, setView] = useState<AppView>("home");
@@ -139,7 +134,6 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
   const [companyCnpj, setCompanyCnpj] = useState<string>(DEFAULT_COMPANY_CNPJ);
   const [hydrated, setHydrated] = useState(false);
 
-  // Modais e seleções
   const [selectedProfileUsername, setSelectedProfileUsername] = useState<string | null>(null);
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -158,7 +152,6 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     }, 3200);
   };
 
-  // Hidratação local + suporte a links compartilháveis (?post=ID ou ?u=username)
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -191,7 +184,6 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     setHydrated(true);
   }, []);
 
-  // Persistência automática
   useEffect(() => {
     if (!hydrated) return;
     try {
@@ -209,7 +201,7 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
         })
       );
     } catch {
-      // Caso o navegador atinja cota de localStorage
+      // Limite de armazenamento local
     }
   }, [
     hydrated,
@@ -256,7 +248,7 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
 
   const openCreateModal = (universe: Universe = "quebre") => {
     if (!currentUser) {
-      openAuthModal("Crie seu @ em 10 segundos para publicar na competição!");
+      openAuthModal("Crie seu @ em segundos para publicar na competição!");
       return;
     }
     if (currentUser.isBlocked) {
@@ -312,11 +304,11 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     if (profiles.some((p) => p.email.toLowerCase() === cleanEmail)) {
       return {
         ok: false,
-        error: "Este e-mail já possui cadastro. Use a aba 'Já tenho conta' para entrar!",
+        error: "Este e-mail já possui cadastro. Use a aba 'Já Tenho Conta' para entrar!",
       };
     }
 
-    const now = new Date().toISOString();
+    const nowIso = new Date().toISOString();
     const newProfile: UserProfile = {
       id: `user-${Date.now()}`,
       email: cleanEmail,
@@ -326,18 +318,18 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
       )}&backgroundColor=d2ff00&textColor=0e0e11`,
       bio: "Membro Breakr Club",
       socialUrl: "",
-      role: cleanEmail === "gestao@breakrstore.com.br" ? "admin" : "member",
+      role: ADMIN_EMAILS.includes(cleanEmail) ? "admin" : "member",
       isBlocked: false,
       marketingOptIn: input.marketingOptIn,
-      termsAcceptedAt: now,
-      createdAt: now,
+      termsAcceptedAt: nowIso,
+      createdAt: nowIso,
     };
 
     if (isSupabaseConfigured && supabase) {
       try {
         await supabase.auth.signInWithOtp({ email: cleanEmail });
       } catch {
-        // Fallback gracioso caso SMTP ainda esteja em configuração
+        // Fallback local
       }
     }
 
@@ -361,7 +353,7 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     if (!found) {
       return {
         ok: false,
-        error: "Conta não encontrada. Crie seu @ na aba 'Criar Conta Rápida'!",
+        error: "Conta não encontrada. Crie seu @ na aba 'Criar Meu @'!",
       };
     }
     if (found.isBlocked) {
@@ -390,7 +382,7 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     if (member) {
       setCurrentUserId(member.id);
       if (view === "admin") setView("home");
-      notify(`Logado como Membro (@${member.username})`);
+      notify(`Logado como Cliente (@${member.username})`);
     }
   };
 
@@ -443,7 +435,6 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
       )
     );
 
-    // Atualiza posts existentes do autor
     setPosts((prev) =>
       prev.map((post) =>
         post.userId === currentUser.id
@@ -461,7 +452,6 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     return { ok: true };
   };
 
-  // Direito de Eliminação de Dados Pessoais (Art. 18, VI da LGPD)
   const deleteOwnAccount = () => {
     if (!currentUser) return;
     const uid = currentUser.id;
@@ -486,7 +476,7 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
 
   const toggleLike = (postId: string) => {
     if (!currentUser) {
-      openAuthModal("Entre ou crie seu @ rapidinho para registrar seu voto neste post!");
+      openAuthModal("Entre rapidinho para registrar seu voto neste post!");
       return;
     }
     if (currentUser.isBlocked) {
@@ -515,7 +505,7 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     if (!activeCycle) {
       return {
         allowed: false,
-        reason: "Nenhum ciclo aberto no momento. Aguarde o gestor iniciar o próximo ciclo!",
+        reason: "Nenhum ciclo aberto no momento. Aguarde o início do próximo ciclo!",
       };
     }
     if (!currentUser) {
@@ -534,7 +524,7 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
         reason:
           existing.status === "pending"
             ? "Você já enviou 1 participação nesta aba neste ciclo (aguardando aprovação)."
-            : "Limite de 1 post por aba neste ciclo atingido! Você ainda pode competir na outra aba.",
+            : "Limite de 1 post por aba neste ciclo atingido! Você ainda pode participar na outra aba.",
       };
     }
     return { allowed: true };
@@ -567,8 +557,9 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
       return { ok: false, error: check.reason };
     }
 
+    const nowMs = Date.now();
     const newPost: Post = {
-      id: `post-${Date.now()}`,
+      id: `post-${nowMs}`,
       cycleId: activeCycle.id,
       userId: currentUser.id,
       username: currentUser.username,
@@ -580,6 +571,7 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
       likes: 0,
       likedByUserIds: [],
       createdAt: "agora",
+      createdAtMs: nowMs,
     };
 
     setPosts((prev) => [newPost, ...prev]);
@@ -651,7 +643,7 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
           rank,
           postId: winnerPost.id,
           username: winnerPost.username,
-          userEmail: author?.email || "contato@breakrstore.com.br",
+          userEmail: author?.email || "breakr2025@gmail.com",
           userAvatar: winnerPost.userAvatar,
           imageUrl: winnerPost.imageUrl,
           caption: winnerPost.caption,
@@ -669,16 +661,16 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
       `Ciclo #${String(activeCycle.number).padStart(
         2,
         "0"
-      )} encerrado! Vencedores gravados no Hall da Fama.`
+      )} encerrado! Os vencedores foram registrados no Hall da Fama.`
     );
   };
 
   const startNewCycle = (input: NewCycleInput) => {
     const nextNumber =
       cycles.reduce((max, c) => Math.max(max, c.number), 0) + 1;
-    const now = new Date();
+    const nowDate = new Date();
     const ends = new Date(
-      now.getTime() + Math.max(1, input.durationDays) * 24 * 60 * 60 * 1000
+      nowDate.getTime() + Math.max(1, input.durationDays) * 24 * 60 * 60 * 1000
     );
 
     const created: Cycle = {
@@ -687,10 +679,12 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
       title:
         input.title.trim() ||
         `Ciclo #${String(nextNumber).padStart(2, "0")} — Temporada Breakr`,
-      startsAt: now.toISOString(),
+      startsAt: nowDate.toISOString(),
       endsAt: ends.toISOString(),
       status: "active",
-      prizeFirst: input.prizeFirst.trim() || "Cupom 50% OFF + Estampa Oficial",
+      prizeFirst:
+        input.prizeFirst.trim() ||
+        "Cupom 50% OFF + Benefício Especial (Aba 2: arte pode virar estampa)",
       prizeSecond: input.prizeSecond.trim() || "Cupom 30% OFF + Frete Grátis",
       prizeThird: input.prizeThird.trim() || "Cupom 20% OFF na Loja Breakr",
     };
@@ -708,7 +702,7 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
         item.id === hofId ? { ...item, storeProductUrl: storeUrl.trim() } : item
       )
     );
-    notify("Link do produto na loja vinculado ao vencedor!");
+    notify("Link da camiseta na loja vinculado à arte vencedora!");
   };
 
   const submitContactOrReport = (data: {

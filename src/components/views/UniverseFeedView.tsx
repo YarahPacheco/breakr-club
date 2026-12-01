@@ -10,10 +10,13 @@ import {
   Plus,
   Search,
   Share2,
+  Trophy,
 } from "lucide-react";
 import { useBreakr } from "@/context/BreakrContext";
 import { useCycleCountdown } from "@/components/Header";
 import { Universe } from "@/types/database";
+
+type FeedSortOrder = "newest" | "oldest" | "likes";
 
 export default function UniverseFeedView({ universe }: { universe: Universe }) {
   const {
@@ -28,8 +31,12 @@ export default function UniverseFeedView({ universe }: { universe: Universe }) {
   } = useBreakr();
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState<"likes" | "recent">("likes");
-  const countdown = useCycleCountdown(activeCycle?.endsAt);
+  // Padrão por data: Mais Recentes no topo!
+  const [sortBy, setSortBy] = useState<FeedSortOrder>("newest");
+  const countdown = useCycleCountdown(
+    activeCycle?.endsAt,
+    activeCycle?.startsAt
+  );
 
   const isQuebre = universe === "quebre";
 
@@ -56,19 +63,21 @@ export default function UniverseFeedView({ universe }: { universe: Universe }) {
         p.username.toLowerCase().includes(q) ||
         p.caption.toLowerCase().includes(q)
     );
-    if (sortBy === "likes") {
-      return [...list].sort((a, b) => b.likes - a.likes);
-    }
-    return list;
+
+    return [...list].sort((a, b) => {
+      if (sortBy === "newest") return (b.createdAtMs || 0) - (a.createdAtMs || 0);
+      if (sortBy === "oldest") return (a.createdAtMs || 0) - (b.createdAtMs || 0);
+      return b.likes - a.likes;
+    });
   }, [approvedUniversePosts, searchQuery, sortBy]);
 
   return (
-    <div className="pt-6 md:pt-10 space-y-10">
+    <div className="pt-6 md:pt-10 space-y-8">
       {/* Cabeçalho da Aba */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div>
           <div
-            className={`inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.22em] ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.2em] ${
               isQuebre
                 ? "bg-breakr-lime text-black"
                 : "bg-breakr-red text-white"
@@ -76,16 +85,16 @@ export default function UniverseFeedView({ universe }: { universe: Universe }) {
           >
             {isQuebre ? (
               <>
-                <Flame className="w-3.5 h-3.5" /> COMPETIÇÃO 01 • LIFESTYLE RADICAL
+                <Flame className="w-3.5 h-3.5" /> COMPETIÇÃO 01 • AÇÃO & ATITUDE
               </>
             ) : (
               <>
-                <Palette className="w-3.5 h-3.5" /> COMPETIÇÃO 02 • ESTAMPA AUTORAL
+                <Palette className="w-3.5 h-3.5" /> COMPETIÇÃO 02 • ARTE AUTORAL
               </>
             )}
           </div>
 
-          <h1 className="font-display text-[42px] md:text-[64px] uppercase leading-[0.9] mt-3">
+          <h1 className="font-display text-[34px] sm:text-[48px] md:text-[56px] uppercase leading-[0.95] mt-3">
             {isQuebre ? (
               <>
                 NÃO POSTE, <span className="text-breakr-lime">QUEBRE.</span>
@@ -97,19 +106,23 @@ export default function UniverseFeedView({ universe }: { universe: Universe }) {
             )}
           </h1>
 
-          <p className="mt-3 text-[14px] md:text-[16px] text-white/75 max-w-[58ch] leading-relaxed">
+          <p className="mt-2.5 text-[14px] md:text-[15px] text-white/85 max-w-[60ch] leading-relaxed">
             {isQuebre
-              ? "Galeria de quem vive o espírito Break Rules. Poste sua manobra, esporte radical ou atitude urbana. Quem somar mais votos no ciclo leva descontos e vouchers na loja."
-              : "Sua arte estampada no próximo drop oficial! Envie ilustrações, grafites ou tipografias autorais. As mais votadas ganham prêmios e podem virar camiseta oficial Breakr."}
+              ? "Publique sua manobra, esporte radical ou atitude urbana. Os mais votados entram para o Hall da Fama, aparecem nas redes da Breakr e podem levar benefícios do ciclo."
+              : "Envie ilustrações, grafites ou artes próprias. Além do Hall da Fama e dos benefícios do ciclo, a arte vencedora pode virar estampa oficial de uma camiseta da Breakr!"}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           {activeCycle && (
-            <div className="bg-breakr-concrete text-black px-4 py-3 border border-black flex items-center gap-2.5 text-[12px] font-extrabold uppercase tracking-wider">
-              <Clock className="w-4 h-4" />
+            <div className="bg-breakr-card border border-white/20 px-3.5 py-2.5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-white/90">
+              <Clock
+                className={`w-4 h-4 ${
+                  isQuebre ? "text-breakr-lime" : "text-breakr-red"
+                }`}
+              />
               <span>
-                 Restam {countdown.d}d {String(countdown.h).padStart(2, "0")}h{" "}
+                Restam {countdown.d}d {String(countdown.h).padStart(2, "0")}h{" "}
                 {String(countdown.m).padStart(2, "0")}m
               </span>
             </div>
@@ -117,7 +130,7 @@ export default function UniverseFeedView({ universe }: { universe: Universe }) {
 
           <button
             onClick={() => openCreateModal(universe)}
-            className={`px-6 py-3.5 text-[12px] font-extrabold uppercase tracking-widest flex items-center gap-2 transition ${
+            className={`px-5 py-2.5 text-[12px] font-extrabold uppercase tracking-wider flex items-center gap-2 transition ${
               isQuebre
                 ? "bg-breakr-lime text-black hover:bg-white"
                 : "bg-breakr-red text-white hover:bg-white hover:text-black"
@@ -131,145 +144,169 @@ export default function UniverseFeedView({ universe }: { universe: Universe }) {
         </div>
       </div>
 
-      {/* PÓDIO TOP 3 AO VIVO */}
-      <section className="bg-breakr-card border-2 border-white/15 p-4 md:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div className="flex items-center gap-2">
-            <Crown
-              className={`w-5 h-5 ${
+      {/* PÓDIO COMPACTO E DESTACADO — HORIZONTAL NO PC E NO CELULAR! */}
+      <section
+        aria-label="Ranking Top 3 ao Vivo"
+        className={`rounded-none border-2 overflow-hidden bg-[#131318] ${
+          isQuebre
+            ? "border-breakr-lime shadow-[0_0_24px_rgba(210,255,0,0.12)]"
+            : "border-breakr-red shadow-[0_0_24px_rgba(255,42,42,0.14)]"
+        }`}
+      >
+        {/* Tarja Superior de Destaque do Pódio */}
+        <div
+          className={`px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2 ${
+            isQuebre
+              ? "bg-breakr-lime text-black"
+              : "bg-breakr-red text-white"
+          }`}
+        >
+          <div className="flex items-center gap-2 font-extrabold text-[11px] sm:text-[12px] uppercase tracking-[0.14em]">
+            <Trophy className="w-4 h-4 shrink-0" />
+            <span>RANKING AO VIVO • TOP 3 DO MOMENTO</span>
+          </div>
+          <span className="text-[10px] font-bold uppercase tracking-wider opacity-90 hidden sm:inline">
+            Toque para ampliar
+          </span>
+        </div>
+
+        <div className="p-2.5 sm:p-4">
+          {top3.length === 0 ? (
+            <div className="border border-dashed border-white/20 p-6 text-center text-white/60 text-[12px]">
+              Ainda não há publicações aprovadas neste ciclo. Seja o primeiro no pódio!
+            </div>
+          ) : (
+            <div className="grid grid-cols-3 gap-2 sm:gap-4 items-stretch">
+              {top3.map((item, idx) => {
+                const isFirst = idx === 0;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setSelectedPostId(item.id)}
+                    className={`group text-left flex flex-col justify-between overflow-hidden border transition ${
+                      isFirst
+                        ? isQuebre
+                          ? "bg-black border-breakr-lime ring-1 ring-breakr-lime"
+                          : "bg-black border-breakr-red ring-1 ring-breakr-red"
+                        : "bg-[#0C0C0F] border-white/15 hover:border-white/40"
+                    }`}
+                  >
+                    {/* Medalha / Posição */}
+                    <div
+                      className={`px-2 py-1 flex items-center justify-between text-[10px] sm:text-[11px] font-black uppercase tracking-wider ${
+                        isFirst
+                          ? isQuebre
+                            ? "bg-breakr-lime/20 text-breakr-lime"
+                            : "bg-breakr-red/25 text-white"
+                          : "bg-white/5 text-white/80"
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-1">
+                        {isFirst && <Crown className="w-3 h-3 shrink-0" />}
+                        <span>{idx + 1}º LUGAR</span>
+                      </span>
+                      <span className="hidden sm:inline text-[10px] opacity-80">
+                        {item.likes} votos
+                      </span>
+                    </div>
+
+                    {/* Miniatura Horizontalmente Equilibrada */}
+                    <div className="aspect-square sm:aspect-[16/10] w-full bg-black overflow-hidden relative">
+                      <img
+                        src={item.imageUrl}
+                        alt={item.username}
+                        className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                      />
+                    </div>
+
+                    {/* Autor + Votos */}
+                    <div className="p-2 sm:p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 bg-black">
+                      <span className="font-bold text-[11px] sm:text-[13px] text-white truncate">
+                        @{item.username}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 text-[11px] sm:text-[12px] font-extrabold shrink-0 ${
+                          isFirst
+                            ? isQuebre
+                              ? "text-breakr-lime"
+                              : "text-breakr-red"
+                            : "text-white/85"
+                        }`}
+                      >
+                        <Heart className="w-3 h-3 fill-current" />
+                        <span>{item.likes}</span>
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* BARRA DE PESQUISA COM A COR DO TEMA + ORDENAÇÃO POR DATA */}
+      <section className="space-y-5">
+        <div
+          className={`bg-breakr-card p-3.5 sm:p-4 border-l-4 border border-white/15 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 ${
+            isQuebre ? "border-l-breakr-lime" : "border-l-breakr-red"
+          }`}
+        >
+          <div className="relative flex-1 max-w-[440px]">
+            <Search
+              className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 ${
                 isQuebre ? "text-breakr-lime" : "text-breakr-red"
               }`}
             />
-            <h2 className="font-display text-[22px] md:text-[26px] uppercase tracking-wide">
-              RANKING AO VIVO // TOP 3 DO MOMENTO
-            </h2>
-          </div>
-          {activeCycle && (
-            <span className="text-[11px] font-bold uppercase tracking-widest text-white/60">
-              {activeCycle.title} • 1º Lugar: {activeCycle.prizeFirst}
-            </span>
-          )}
-        </div>
-
-        {top3.length === 0 ? (
-          <div className="border border-dashed border-white/20 p-10 text-center text-white/50 text-[13px]">
-            Ainda não há publicações aprovadas neste ciclo. Seja o primeiro a estrear o pódio!
-          </div>
-        ) : (
-          <div className="grid md:grid-cols-[1.35fr_0.95fr_0.95fr] gap-4">
-            {top3.map((item, idx) => {
-              const isFirst = idx === 0;
-              return (
-                <div
-                  key={item.id}
-                  onClick={() => setSelectedPostId(item.id)}
-                  className={`group relative overflow-hidden bg-black cursor-pointer border-2 transition ${
-                    isFirst
-                      ? isQuebre
-                        ? "border-breakr-lime"
-                        : "border-breakr-red"
-                      : "border-white/15 hover:border-white/40"
-                  }`}
-                >
-                  <div className="aspect-[16/10] overflow-hidden relative">
-                    <img
-                      src={item.imageUrl}
-                      alt={item.caption}
-                      className="w-full h-full object-cover group-hover:scale-[1.03] transition duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-transparent" />
-
-                    <div
-                      className={`absolute top-3 left-3 px-3 py-1 text-[11px] font-black uppercase tracking-widest flex items-center gap-1.5 ${
-                        isFirst
-                          ? isQuebre
-                            ? "bg-breakr-lime text-black"
-                            : "bg-breakr-red text-white"
-                          : "bg-breakr-concrete text-black"
-                      }`}
-                    >
-                      {isFirst && <Crown className="w-3.5 h-3.5" />}
-                      <span>#{idx + 1} LUGAR</span>
-                    </div>
-
-                    <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <img
-                          src={item.userAvatar}
-                          alt={item.username}
-                          className="w-8 h-8 rounded-full object-cover border border-white/30"
-                        />
-                        <div className="truncate">
-                          <div className="font-extrabold text-[13px] truncate">
-                            @{item.username}
-                          </div>
-                          <div className="text-[11px] text-white/65 truncate">
-                            {item.caption}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="bg-black/80 border border-white/20 px-2.5 py-1 text-right shrink-0">
-                        <span className="font-display text-[22px] leading-none block">
-                          {item.likes}
-                        </span>
-                        <span className="text-[9px] uppercase tracking-widest text-white/60">
-                          VOTOS
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
-      {/* BARRA DE PESQUISA POR @ E ORDENAÇÃO */}
-      <section className="space-y-5">
-        <div className="bg-breakr-concrete text-black p-4 border-2 border-black flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <div className="relative flex-1 max-w-[440px]">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-black/50" />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Pesquisar participante por @username ou palavra..."
-              className="w-full bg-white border-2 border-black pl-10 pr-4 py-2.5 text-[13px] font-semibold placeholder:text-black/45 focus:outline-none"
+              placeholder="Pesquisar @username ou legenda..."
+              className={`w-full bg-black border border-white/20 pl-10 pr-4 py-2.5 text-[13px] text-white placeholder:text-white/45 focus:outline-none ${
+                isQuebre
+                  ? "focus:border-breakr-lime"
+                  : "focus:border-breakr-red"
+              }`}
             />
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-black/60">
-              Ordenar:
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-white/55 mr-1">
+              Exibir:
             </span>
-            <button
-              onClick={() => setSortBy("likes")}
-              className={`px-3 py-2 text-[11px] font-extrabold uppercase tracking-wider border border-black transition ${
-                sortBy === "likes"
-                  ? "bg-black text-white"
-                  : "bg-white text-black hover:bg-black/10"
-              }`}
-            >
-              Mais Votados
-            </button>
-            <button
-              onClick={() => setSortBy("recent")}
-              className={`px-3 py-2 text-[11px] font-extrabold uppercase tracking-wider border border-black transition ${
-                sortBy === "recent"
-                  ? "bg-black text-white"
-                  : "bg-white text-black hover:bg-black/10"
-              }`}
-            >
-              Recentes
-            </button>
+            {(
+              [
+                { id: "newest", label: "Mais Recentes" },
+                { id: "oldest", label: "Mais Antigos" },
+                { id: "likes", label: "Mais Votados" },
+              ] as const
+            ).map((opt) => {
+              const active = sortBy === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setSortBy(opt.id)}
+                  className={`px-3 py-2 text-[11px] font-extrabold uppercase tracking-wider border transition ${
+                    active
+                      ? isQuebre
+                        ? "bg-breakr-lime border-breakr-lime text-black"
+                        : "bg-breakr-red border-breakr-red text-white"
+                      : "bg-black border-white/15 text-white/75 hover:text-white"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {/* GALERIA DE PUBLICAÇÕES */}
         {filteredFeed.length === 0 ? (
-          <div className="bg-breakr-card border border-white/15 p-12 text-center">
+          <div className="bg-breakr-card border border-white/15 p-10 text-center">
             <p className="font-bold text-[15px]">
               Nenhum post encontrado para &ldquo;{searchQuery}&rdquo;.
             </p>
@@ -305,7 +342,7 @@ export default function UniverseFeedView({ universe }: { universe: Universe }) {
                     />
                   </div>
 
-                  <div className="p-4 space-y-3">
+                  <div className="p-4 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <button
                         onClick={() => openProfile(post.username)}
@@ -317,10 +354,10 @@ export default function UniverseFeedView({ universe }: { universe: Universe }) {
                           className="w-7 h-7 rounded-full object-cover border border-white/20"
                         />
                         <div className="truncate">
-                          <span className="font-extrabold text-[13px] group-hover:text-breakr-lime transition block truncate">
+                          <span className="font-bold text-[13px] group-hover:text-breakr-lime transition block truncate">
                             @{post.username}
                           </span>
-                          <span className="text-[10px] text-white/45 block">
+                          <span className="text-[10px] text-white/50 block">
                             {post.createdAt}
                           </span>
                         </div>
@@ -360,7 +397,7 @@ export default function UniverseFeedView({ universe }: { universe: Universe }) {
                     </div>
 
                     {post.caption && (
-                      <p className="text-[13px] text-white/75 leading-snug line-clamp-3">
+                      <p className="text-[13px] text-white/80 leading-snug line-clamp-3">
                         {post.caption}
                       </p>
                     )}

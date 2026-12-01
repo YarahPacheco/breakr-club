@@ -47,17 +47,16 @@ export default function AdminDashboardView() {
   const [userSearch, setUserSearch] = useState("");
   const [cnpjInput, setCnpjInput] = useState(companyCnpj);
 
-  // Estado para criação de novo ciclo
   const [newTitle, setNewTitle] = useState("");
   const [newDays, setNewDays] = useState(15);
   const [newPrize1, setNewPrize1] = useState(
-    "Cupom 50% OFF + Camiseta Oficial (Arte Estampada)"
+    "Cupom 50% OFF + Benefício Especial (Aba 2: arte pode virar camiseta oficial)"
   );
   const [newPrize2, setNewPrize2] = useState(
     "Cupom 30% OFF + Frete Grátis na Loja Breakr"
   );
   const [newPrize3, setNewPrize3] = useState(
-    "Cupom 20% OFF + Destaque Oficial"
+    "Cupom 20% OFF + Destaque Oficial nas Redes Breakr"
   );
   const [hofLinks, setHofLinks] = useState<Record<string, string>>({});
 
@@ -76,6 +75,12 @@ export default function AdminDashboardView() {
       .filter((p) => !activeCycle || p.cycleId === activeCycle.id)
       .reduce((sum, p) => sum + p.likes, 0);
   }, [approvedPosts, activeCycle]);
+
+  // Todas as artes vencedoras (1º, 2º e 3º de qualquer ciclo encerrado, sem limite de quantidade!)
+  const winningArtworks = useMemo(
+    () => hallOfFame.filter((h) => h.universe === "arte"),
+    [hallOfFame]
+  );
 
   const currentLeaders = useMemo(() => {
     if (!activeCycle) return [];
@@ -112,16 +117,16 @@ export default function AdminDashboardView() {
     return (
       <div className="pt-12 max-w-[540px] mx-auto text-center bg-breakr-card border-2 border-white/15 p-8 space-y-4">
         <ShieldAlert className="w-10 h-10 text-breakr-red mx-auto" />
-        <h1 className="font-display text-[30px] uppercase">
+        <h1 className="font-display text-[26px] uppercase">
           ÁREA RESTRITA AO GESTOR BREAKR
         </h1>
-        <p className="text-[13px] text-white/70">
+        <p className="text-[13px] text-white/75">
           Para testar ou administrar ciclos, aprovações de fotos e métricas de
           conversão, ative o perfil administrativo.
         </p>
         <button
           onClick={() => switchDemoRole("admin")}
-          className="bg-breakr-lime text-black px-6 py-3 text-[12px] font-extrabold uppercase tracking-widest"
+          className="bg-breakr-lime text-black px-6 py-3 text-[12px] font-extrabold uppercase tracking-wider"
         >
           ENTRAR COMO GESTOR (DEMONSTRAÇÃO)
         </button>
@@ -153,67 +158,65 @@ export default function AdminDashboardView() {
   return (
     <div className="pt-6 md:pt-10 space-y-8">
       {/* Cabeçalho Admin */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <span className="inline-block bg-breakr-red text-white px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.2em]">
-            PAINEL DO GESTOR BREAKR
-          </span>
-          <h1 className="font-display text-[36px] md:text-[48px] uppercase leading-none mt-2">
-            GESTÃO SIMPLIFICADA & MÉTRICAS
-          </h1>
-          <p className="text-[13px] text-white/65 mt-1">
-            Aprove fotos antes de irem para o ar, gerencie ciclos, copie o e-mail
-            dos vencedores e acompanhe os cliques enviados para a Nuvemshop.
-          </p>
-        </div>
+      <div>
+        <span className="inline-block bg-breakr-red text-white px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.2em]">
+          PAINEL DO GESTOR BREAKR
+        </span>
+        <h1 className="font-display text-[30px] md:text-[42px] uppercase leading-tight mt-2">
+          GESTÃO SIMPLIFICADA & MÉTRICAS
+        </h1>
+        <p className="text-[13px] text-white/70 mt-1">
+          Aprove publicações antes de irem para o ar, gerencie ciclos, copie o
+          e-mail dos vencedores e acompanhe os cliques enviados para a loja.
+        </p>
       </div>
 
-      {/* MÉTRICAS DO MVP (Claras e Estratégicas para Conversão) */}
+      {/* MÉTRICAS DO MVP */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-breakr-concrete text-black border-2 border-black p-4">
-          <span className="text-[10px] font-extrabold uppercase tracking-widest text-black/60 block">
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-black/65 block">
             MEMBROS CADASTRADOS
           </span>
-          <span className="font-display text-[36px] leading-none mt-1 block">
+          <span className="font-display text-[32px] leading-none mt-1.5 block">
             {profiles.length}
           </span>
-          <span className="text-[11px] font-semibold text-black/70">
+          <span className="text-[11px] font-semibold text-black/75 mt-1 block">
             {profiles.filter((p) => p.marketingOptIn).length} aceitam cupons por e-mail
           </span>
         </div>
 
         <div className="bg-breakr-card border-2 border-white/15 p-4">
-          <span className="text-[10px] font-extrabold uppercase tracking-widest text-white/55 block">
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-white/60 block">
             POSTS AGUARDANDO APROVAÇÃO
           </span>
-          <span className="font-display text-[36px] leading-none text-breakr-lime mt-1 block">
+          <span className="font-display text-[32px] leading-none text-breakr-lime mt-1.5 block">
             {pendingPosts.length}
           </span>
-          <span className="text-[11px] text-white/60">
+          <span className="text-[11px] text-white/65 mt-1 block">
             {approvedPosts.length} posts ativos no ar
           </span>
         </div>
 
         <div className="bg-breakr-card border-2 border-white/15 p-4">
-          <span className="text-[10px] font-extrabold uppercase tracking-widest text-white/55 block">
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-white/60 block">
             VOTOS NO CICLO ATUAL
           </span>
-          <span className="font-display text-[36px] leading-none mt-1 block">
+          <span className="font-display text-[32px] leading-none mt-1.5 block">
             {totalVotesInCycle}
           </span>
-          <span className="text-[11px] text-white/60">
+          <span className="text-[11px] text-white/65 mt-1 block">
             Engajamento orgânico real
           </span>
         </div>
 
         <div className="bg-breakr-lime text-black border-2 border-black p-4">
-          <span className="text-[10px] font-extrabold uppercase tracking-widest text-black/75 block">
+          <span className="text-[10px] font-extrabold uppercase tracking-wider text-black/80 block">
             CLIQUES PARA A LOJA (NUVEMSHOP)
           </span>
-          <span className="font-display text-[36px] leading-none mt-1 block">
+          <span className="font-display text-[32px] leading-none mt-1.5 block">
             {storeClicks.length}
           </span>
-          <span className="text-[11px] font-bold inline-flex items-center gap-1">
+          <span className="text-[11px] font-bold inline-flex items-center gap-1 mt-1">
             <ExternalLink className="w-3 h-3" /> Tráfego direto c/ UTM
           </span>
         </div>
@@ -276,11 +279,11 @@ export default function AdminDashboardView() {
       {tab === "moderation" && (
         <div className="grid lg:grid-cols-2 gap-6">
           <div className="bg-breakr-card border border-white/15 p-5 space-y-4">
-            <h2 className="font-display text-[24px] uppercase">
+            <h2 className="font-display text-[20px] uppercase">
               AGUARDANDO SUA APROVAÇÃO ({pendingPosts.length})
             </h2>
             {pendingPosts.length === 0 ? (
-              <div className="border border-dashed border-white/20 p-8 text-center text-white/50 text-[13px]">
+              <div className="border border-dashed border-white/20 p-8 text-center text-white/55 text-[13px]">
                 Tudo em dia! Nenhum post pendente na fila.
               </div>
             ) : (
@@ -304,11 +307,11 @@ export default function AdminDashboardView() {
                         </span>
                         <div className="font-extrabold text-[14px]">
                           @{p.username}{" "}
-                          <span className="text-white/40 font-normal text-[11px]">
+                          <span className="text-white/45 font-normal text-[11px]">
                             • {p.createdAt}
                           </span>
                         </div>
-                        <p className="text-[12px] text-white/75">
+                        <p className="text-[12px] text-white/80">
                           {p.caption || "Sem legenda."}
                         </p>
                       </div>
@@ -335,7 +338,7 @@ export default function AdminDashboardView() {
           </div>
 
           <div className="bg-breakr-card border border-white/15 p-5 space-y-4">
-            <h2 className="font-display text-[24px] uppercase">
+            <h2 className="font-display text-[20px] uppercase">
               PUBLICAÇÕES NO AR ({approvedPosts.length})
             </h2>
             <div className="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
@@ -354,7 +357,7 @@ export default function AdminDashboardView() {
                       <div className="text-[13px] font-bold truncate">
                         @{p.username}
                       </div>
-                      <div className="text-[11px] text-white/50">
+                      <div className="text-[11px] text-white/55">
                         {p.likes} votos •{" "}
                         {p.universe === "quebre" ? "Quebre" : "Arte"}
                       </div>
@@ -374,13 +377,12 @@ export default function AdminDashboardView() {
         </div>
       )}
 
-      {/* ABA 2: GESTÃO DE CICLOS E ENVIO DE CUPONS AOS VENCEDORES */}
+      {/* ABA 2: GESTÃO DE CICLOS E ARTES VENCEDORAS (SEM LIMITE DE LINKS) */}
       {tab === "cycles" && (
         <div className="grid lg:grid-cols-2 gap-6">
-          {/* Ciclo Atual + E-mail dos Líderes */}
-          <div className="bg-breakr-concrete text-black border-2 border-black p-6 space-y-5">
-            <h2 className="font-display text-[26px] uppercase leading-none">
-              CICLO EM ANDAMENTO & LÍDERES
+          <div className="bg-breakr-concrete text-black border-2 border-black p-6 space-y-5 self-start">
+            <h2 className="font-display text-[22px] uppercase leading-tight">
+              CICLO EM ANDAMENTO & TOP 3 ATUAL
             </h2>
 
             {activeCycle ? (
@@ -398,8 +400,8 @@ export default function AdminDashboardView() {
                 </div>
 
                 <div>
-                  <h3 className="text-[11px] font-extrabold uppercase tracking-widest text-black/65 mb-2">
-                    TOP 3 ATUAL (COPIE O E-MAIL PARA ENVIAR O CUPOM):
+                  <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-black/70 mb-2">
+                    LÍDERES DO MOMENTO (COPIE O E-MAIL PARA ENVIAR O CUPOM):
                   </h3>
                   <div className="space-y-2">
                     {currentLeaders.map((item, idx) => (
@@ -432,26 +434,24 @@ export default function AdminDashboardView() {
 
                 <button
                   onClick={closeActiveCycleAndArchive}
-                  className="w-full bg-breakr-red text-white hover:bg-black py-3.5 text-[12px] font-extrabold uppercase tracking-widest flex items-center justify-center gap-2 transition"
+                  className="w-full bg-breakr-red text-white hover:bg-black py-3.5 text-[12px] font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition"
                 >
                   <Lock className="w-4 h-4" /> TRAVAR RANKING E ENCERRAR CICLO ATUAL
                 </button>
               </>
             ) : (
               <div className="bg-white border border-black/20 p-6 text-center text-[13px] font-semibold">
-                Não há ciclo ativo no momento. Use o formulário ao lado para
-                iniciar o próximo ciclo!
+                Não há ciclo ativo no momento. Inicie o próximo ciclo ao lado!
               </div>
             )}
           </div>
 
-          {/* Iniciar Novo Ciclo + Vincular Produto no Hall da Fama */}
           <div className="space-y-6">
             <form
               onSubmit={handleStartCycle}
               className="bg-breakr-card border border-white/15 p-6 space-y-4"
             >
-              <h2 className="font-display text-[24px] uppercase leading-none">
+              <h2 className="font-display text-[20px] uppercase leading-tight">
                 INICIAR NOVO CICLO DE COMPETIÇÃO
               </h2>
 
@@ -464,7 +464,7 @@ export default function AdminDashboardView() {
                     type="text"
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
-                    placeholder="Ex: Ciclo #03 — Drop Inverno"
+                    placeholder="Ex: Ciclo #03 — Nova Coleção"
                     className="w-full bg-black border border-white/20 px-3 py-2.5 text-[13px]"
                   />
                 </div>
@@ -486,7 +486,7 @@ export default function AdminDashboardView() {
               <div className="space-y-2.5">
                 <div>
                   <label className="block text-[10px] font-extrabold uppercase tracking-wider text-breakr-lime mb-1">
-                    PRÊMIO 1º LUGAR
+                    BENEFÍCIO 1º LUGAR
                   </label>
                   <input
                     type="text"
@@ -496,8 +496,8 @@ export default function AdminDashboardView() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-extrabold uppercase tracking-wider text-white/70 mb-1">
-                    PRÊMIO 2º LUGAR
+                  <label className="block text-[10px] font-extrabold uppercase tracking-wider text-white/75 mb-1">
+                    BENEFÍCIO 2º LUGAR
                   </label>
                   <input
                     type="text"
@@ -507,8 +507,8 @@ export default function AdminDashboardView() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-extrabold uppercase tracking-wider text-white/70 mb-1">
-                    PRÊMIO 3º LUGAR
+                  <label className="block text-[10px] font-extrabold uppercase tracking-wider text-white/75 mb-1">
+                    BENEFÍCIO 3º LUGAR
                   </label>
                   <input
                     type="text"
@@ -521,30 +521,42 @@ export default function AdminDashboardView() {
 
               <button
                 type="submit"
-                className="w-full bg-breakr-lime text-black hover:bg-white py-3.5 text-[12px] font-extrabold uppercase tracking-widest flex items-center justify-center gap-2 transition"
+                className="w-full bg-breakr-lime text-black hover:bg-white py-3.5 text-[12px] font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition"
               >
                 <Play className="w-4 h-4" /> INICIAR NOVO CICLO AGORA
               </button>
             </form>
 
-            {/* Vincular link de camiseta produzida no Hall da Fama */}
-            {hallOfFame.length > 0 && (
-              <div className="bg-breakr-card border border-white/15 p-5 space-y-3">
-                <h3 className="font-display text-[20px] uppercase">
-                  VINCULAR CAMISETA DA LOJA AO HALL DA FAMA
-                </h3>
-                <p className="text-[12px] text-white/60">
-                  Quando uma arte campeã virar produto na Nuvemshop, cole o link
-                  abaixo para exibir o botão de compra direto no Hall da Fama:
+            {/* Todas as Artes Vencedoras da Aba 2 de todos os ciclos (1º, 2º, 3º — sem limite!) */}
+            <div className="bg-breakr-card border border-white/15 p-5 space-y-3">
+              <h3 className="font-display text-[18px] uppercase">
+                VINCULAR CAMISETAS PRODUZIDAS (ARTES DO HALL DA FAMA)
+              </h3>
+              <p className="text-[12px] text-white/70">
+                Você pode vincular o link da Nuvemshop em quantas artes quiser de
+                qualquer ciclo (inclusive 2º ou 3º lugar caso a marca estampe mais
+                de uma arte!):
+              </p>
+
+              {winningArtworks.length === 0 ? (
+                <p className="text-[12px] text-white/45">
+                  Nenhuma arte encerrada no Hall da Fama ainda.
                 </p>
-                <div className="space-y-2.5 max-h-[220px] overflow-y-auto">
-                  {hallOfFame.slice(0, 4).map((h) => (
+              ) : (
+                <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-1">
+                  {winningArtworks.map((h) => (
                     <div
                       key={h.id}
-                      className="bg-black border border-white/10 p-2.5 space-y-1.5"
+                      className="bg-black border border-white/15 p-3 space-y-2"
                     >
-                      <div className="text-[12px] font-bold">
-                        Ciclo #{h.cycleNumber} • {h.rank}º @{h.username} ({h.userEmail})
+                      <div className="flex items-center justify-between gap-2 text-[12px]">
+                        <span className="font-bold">
+                          Ciclo #{String(h.cycleNumber).padStart(2, "0")} •{" "}
+                          {h.rank}º Lugar — @{h.username}
+                        </span>
+                        <span className="text-[11px] text-white/50">
+                          {h.userEmail}
+                        </span>
                       </div>
                       <div className="flex gap-2">
                         <input
@@ -554,7 +566,7 @@ export default function AdminDashboardView() {
                             setHofLinks({ ...hofLinks, [h.id]: e.target.value })
                           }
                           placeholder="https://www.breakrstore.com.br/produtos/..."
-                          className="flex-1 bg-breakr-card border border-white/15 px-2.5 py-1.5 text-[11px]"
+                          className="flex-1 bg-breakr-card border border-white/20 px-2.5 py-1.5 text-[12px]"
                         />
                         <button
                           type="button"
@@ -564,16 +576,16 @@ export default function AdminDashboardView() {
                               hofLinks[h.id] ?? h.storeProductUrl ?? ""
                             )
                           }
-                          className="bg-white text-black px-3 py-1.5 text-[10px] font-extrabold uppercase"
+                          className="bg-breakr-lime text-black hover:bg-white px-3.5 py-1.5 text-[11px] font-extrabold uppercase transition"
                         >
-                          Salvar
+                          Salvar Link
                         </button>
                       </div>
                     </div>
                   ))}
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -582,7 +594,7 @@ export default function AdminDashboardView() {
       {tab === "users" && (
         <div className="bg-breakr-card border border-white/15 p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h2 className="font-display text-[24px] uppercase">
+            <h2 className="font-display text-[20px] uppercase">
               TODOS OS PERFIS CADASTRADOS ({profiles.length})
             </h2>
             <div className="relative w-full sm:w-[300px]">
@@ -658,15 +670,15 @@ export default function AdminDashboardView() {
         </div>
       )}
 
-      {/* ABA 4: FALE CONOSCO, DENÚNCIAS E CNPJ INSTITUCIONAL */}
+      {/* ABA 4: FALE CONOSCO E CNPJ INSTITUCIONAL */}
       {tab === "inbox" && (
         <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-6">
           <div className="bg-breakr-card border border-white/15 p-5 space-y-4">
-            <h2 className="font-display text-[24px] uppercase">
+            <h2 className="font-display text-[20px] uppercase">
               MENSAGENS DO FALE CONOSCO & DENÚNCIAS
             </h2>
             {messages.length === 0 ? (
-              <p className="text-[13px] text-white/50">
+              <p className="text-[13px] text-white/55">
                 Nenhuma mensagem recebida.
               </p>
             ) : (
@@ -716,28 +728,27 @@ export default function AdminDashboardView() {
           </div>
 
           <div className="bg-breakr-concrete text-black border-2 border-black p-6 self-start space-y-4">
-            <h2 className="font-display text-[24px] uppercase leading-none">
+            <h2 className="font-display text-[20px] uppercase leading-tight">
               DADOS INSTITUCIONAIS (RODAPÉ)
             </h2>
             <p className="text-[12px] text-black/75">
-              Atualize o CNPJ e identificação empresarial exibidos no rodapé e
-              nos Termos de Uso:
+              CNPJ e identificação empresarial exibidos no rodapé e nos Termos:
             </p>
             <div>
               <label className="block text-[11px] font-extrabold uppercase tracking-wider mb-1">
-                RAZÃO SOCIAL / CNPJ BREAKR
+                CNPJ / IDENTIFICAÇÃO BREAKR
               </label>
               <input
                 type="text"
                 value={cnpjInput}
                 onChange={(e) => setCnpjInput(e.target.value)}
-                placeholder="Ex: Breakr Confecções LTDA • CNPJ 00.000.000/0001-00"
+                placeholder="CNPJ: 61.635.212/0001-30"
                 className="w-full bg-white border-2 border-black px-3 py-2.5 text-[13px] font-semibold"
               />
             </div>
             <button
               onClick={() => updateCompanyCnpj(cnpjInput)}
-              className="w-full bg-black text-breakr-lime hover:bg-breakr-lime hover:text-black border-2 border-black py-3 text-[12px] font-extrabold uppercase tracking-widest transition"
+              className="w-full bg-black text-breakr-lime hover:bg-breakr-lime hover:text-black border-2 border-black py-3 text-[12px] font-extrabold uppercase tracking-wider transition"
             >
               SALVAR NO SITE
             </button>

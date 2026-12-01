@@ -49,6 +49,7 @@ export interface Post {
   likes: number;
   likedByUserIds: string[];
   createdAt: string;
+  createdAtMs: number;
 }
 
 export interface HallOfFameEntry {

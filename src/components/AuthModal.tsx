@@ -290,7 +290,7 @@ export default function AuthModal() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => loginUser("gestao@breakrstore.com.br")}
+                  onClick={() => loginUser("breakr2025@gmail.com")}
                   className="border border-white/15 hover:border-breakr-red py-2 px-2 text-[11px] font-bold text-breakr-red"
                 >
                   Gestor (@breakr.oficial)

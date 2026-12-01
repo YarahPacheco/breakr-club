@@ -19,8 +19,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        display: ["var(--font-anton)", "Impact", "sans-serif"],
-        sans: ["var(--font-space)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "Arial Black", "sans-serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
       },
       keyframes: {
         marquee: {

@@ -4,41 +4,42 @@ import React from "react";
 import { Code2, ExternalLink, Mail, Shield } from "lucide-react";
 import { useBreakr } from "@/context/BreakrContext";
 import { INSTAGRAM_URL } from "@/lib/supabase";
+import BreakrLogo from "@/components/BreakrLogo";
 
 export default function Footer() {
   const { setView, openOfficialStore, openContactModal, companyCnpj } = useBreakr();
 
   return (
-    <footer className="mt-16 bg-breakr-concrete text-black border-t-4 border-breakr-lime">
-      {/* Bloco Principal Claro (Contraste Editorial Streetwear + Confiança) */}
+    <footer className="mt-16 bg-[#121216] text-white border-t-4 border-breakr-lime">
       <div className="max-w-[1440px] mx-auto px-4 md:px-8 py-12 md:py-16 grid md:grid-cols-[1.3fr_0.7fr] gap-10 items-start">
         <div>
-          <div className="inline-block bg-black text-breakr-lime text-[10px] font-extrabold tracking-[0.25em] px-3 py-1 uppercase mb-4">
-            BREAKR STORE // COMUNIDADE OFICIAL
-          </div>
-          <h3 className="font-display text-[38px] md:text-[56px] leading-[0.9] uppercase tracking-tight text-black">
-            QUEBRE A REGRA.
+          <BreakrLogo className="h-10 w-auto" />
+
+          <h3 className="font-display text-[30px] md:text-[44px] leading-[0.98] uppercase mt-5 text-white">
+            MOVIMENTO É LIBERDADE.
             <br />
-            VISTA SUA VERDADE.
+            <span className="text-breakr-lime">BREAKR É ATITUDE.</span>
           </h3>
-          <p className="mt-4 text-[14px] md:text-[15px] text-black/75 max-w-[54ch] leading-relaxed font-medium">
-            Modelagem oversized pesada com estampas autorais desenvolvidas pela
-            própria marca e inspiradas pela nossa comunidade. Participe dos
-            ciclos, conquiste descontos exclusivos e faça parte do próximo drop.
+
+          <p className="mt-4 text-[14px] md:text-[15px] text-white/85 max-w-[56ch] leading-relaxed">
+            Streetwear urbano com modelagem pesada e estampas autorais
+            desenvolvidas pela própria marca e inspiradas pela nossa comunidade.
+            Participe dos ciclos, conquiste descontos exclusivos e faça parte do
+            próximo drop.
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3">
             <button
               onClick={() => openOfficialStore("footer_cta")}
-              className="bg-black text-white hover:bg-breakr-lime hover:text-black border-2 border-black transition-colors px-6 py-3.5 text-[12px] font-extrabold uppercase tracking-widest flex items-center gap-2"
+              className="bg-breakr-lime text-black hover:bg-white transition-colors px-6 py-3.5 text-[12px] font-extrabold uppercase tracking-wider flex items-center gap-2"
             >
-              <span>CONHECER A LOJA OFICIAL</span>
+              <span>IR PARA A LOJA OFICIAL</span>
               <ExternalLink className="w-4 h-4" />
             </button>
 
             <button
               onClick={() => openContactModal("contact")}
-              className="bg-transparent text-black hover:bg-black hover:text-white border-2 border-black transition-colors px-6 py-3.5 text-[12px] font-extrabold uppercase tracking-widest flex items-center gap-2"
+              className="bg-transparent text-white hover:bg-white hover:text-black border border-white/35 transition-colors px-6 py-3.5 text-[12px] font-extrabold uppercase tracking-wider flex items-center gap-2"
             >
               <Mail className="w-4 h-4" />
               <span>FALE CONOSCO</span>
@@ -48,17 +49,17 @@ export default function Footer() {
 
         <div className="grid sm:grid-cols-2 gap-8 text-[13px]">
           <div>
-            <h4 className="font-extrabold uppercase tracking-widest text-[11px] text-black/50 mb-3">
+            <h4 className="font-extrabold uppercase tracking-widest text-[11px] text-white/50 mb-3">
               NAVEGAÇÃO
             </h4>
-            <ul className="space-y-2.5 font-bold">
+            <ul className="space-y-2.5 font-semibold text-white/85">
               <li>
                 <button
                   onClick={() => {
                     setView("quebre");
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
-                  className="hover:underline"
+                  className="hover:text-breakr-lime transition-colors"
                 >
                   01. Não Poste, Quebre
                 </button>
@@ -69,7 +70,7 @@ export default function Footer() {
                     setView("arte");
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
-                  className="hover:underline"
+                  className="hover:text-breakr-lime transition-colors"
                 >
                   02. Sua Arte na Breakr
                 </button>
@@ -80,9 +81,9 @@ export default function Footer() {
                     setView("hall");
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
-                  className="hover:underline"
+                  className="hover:text-breakr-lime transition-colors"
                 >
-                  03. Hall da Fama (Vencedores)
+                  03. Hall da Fama
                 </button>
               </li>
               <li>
@@ -91,9 +92,9 @@ export default function Footer() {
                     setView("terms");
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
-                  className="inline-flex items-center gap-1.5 hover:underline"
+                  className="inline-flex items-center gap-1.5 hover:text-breakr-lime transition-colors"
                 >
-                  <Shield className="w-3.5 h-3.5" />
+                  <Shield className="w-3.5 h-3.5 text-breakr-lime" />
                   Termos de Uso e LGPD
                 </button>
               </li>
@@ -101,21 +102,22 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="font-extrabold uppercase tracking-widest text-[11px] text-black/50 mb-3">
+            <h4 className="font-extrabold uppercase tracking-widest text-[11px] text-white/50 mb-3">
               INSTITUCIONAL BREAKR
             </h4>
-            <div className="space-y-2 text-black/80 font-medium">
-              <p className="font-bold text-black">Breakr Streetwear</p>
-              <p className="text-[12px]">{companyCnpj}</p>
-              <p className="pt-1">
+            <div className="space-y-2 text-white/85">
+              <p className="font-bold text-white">BREAKR</p>
+              <p className="text-[12px] text-white/75">{companyCnpj}</p>
+              <p className="text-[12px] text-white/60">São Paulo, Brasil</p>
+              <p className="pt-1.5">
                 <a
                   href={INSTAGRAM_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-bold text-black underline hover:opacity-75"
+                  className="inline-flex items-center gap-1.5 font-extrabold text-breakr-lime underline hover:text-white transition-colors"
                 >
-                  Instagram Oficial (@breakr2025)
-                  <ExternalLink className="w-3 h-3" />
+                  <span>Instagram Oficial @breakr2025</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </p>
             </div>
@@ -127,7 +129,8 @@ export default function Footer() {
       <div className="bg-black text-white border-t border-white/15">
         <div className="max-w-[1440px] mx-auto px-4 md:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-3 text-[12px]">
           <div className="text-white/60 text-center md:text-left">
-            © {new Date().getFullYear()} <strong className="text-white">BREAKR</strong> • Todos os direitos reservados.
+            © {new Date().getFullYear()} <strong className="text-white">BREAKR</strong> •{" "}
+            <span>{companyCnpj}</span>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-2 text-white/85">
