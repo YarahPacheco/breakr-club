@@ -30,7 +30,7 @@ export function useCycleCountdown(endsAt?: string, startsAt?: string) {
 
   useEffect(() => {
     if (!endsAt) {
-      setRemaining({ d: 0, h: 0, m: 0, s: 0, progressPct: 100, expired: true });
+      setRemaining({ d: 0, h: 0, m: 0, s: 0, progressPct: 0, expired: true });
       return;
     }
 
@@ -43,13 +43,12 @@ export function useCycleCountdown(endsAt?: string, startsAt?: string) {
       const diff = endMs - nowMs;
 
       if (diff <= 0) {
-        setRemaining({ d: 0, h: 0, m: 0, s: 0, progressPct: 100, expired: true });
+        setRemaining({ d: 0, h: 0, m: 0, s: 0, progressPct: 0, expired: true });
         return;
       }
 
       const total = Math.max(1, endMs - startMs);
-      const elapsed = Math.max(0, nowMs - startMs);
-      const pct = Math.min(96, Math.max(12, Math.round((elapsed / total) * 100)));
+      const pct = Math.min(100, Math.max(3, Math.round((diff / total) * 100)));
 
       const d = Math.floor(diff / (1000 * 60 * 60 * 24));
       const h = Math.floor((diff / (1000 * 60 * 60)) % 24);

@@ -107,9 +107,19 @@ export default function UniverseFeedView({ universe }: { universe: Universe }) {
           </h1>
 
           <p className="mt-3 text-[14px] md:text-[16px] text-white/90 max-w-[60ch] leading-relaxed">
-            {isQuebre
-              ? "Galeria de quem vive o espírito Break Rules. Poste sua manobra, esporte radical ou atitude."
-              : "Sua arte estampada no próximo lançamento! Envie ilustrações, grafites ou tipografias autorais."}
+            {isQuebre ? (
+              <>
+                Galeria de quem vive o espírito Break Rules.
+                <br />
+                Poste sua manobra, esporte radical ou atitude.
+              </>
+            ) : (
+              <>
+                Sua arte estampada no próximo lançamento!
+                <br />
+                Envie ilustrações, grafites ou tipografias autorais.
+              </>
+            )}
           </p>
         </div>
 

@@ -223,8 +223,9 @@ export default function HomeView() {
                     NÃO POSTE, QUEBRE
                   </h3>
                   <p className="text-[12px] text-white/80 mt-1.5 leading-relaxed">
-                    Galeria de quem vive o espírito Break Rules. Poste sua
-                    manobra, esporte radical ou atitude.
+                    Galeria de quem vive o espírito Break Rules.
+                    <br />
+                    Poste sua manobra, esporte radical ou atitude.
                   </p>
                 </div>
                 <button
@@ -294,8 +295,9 @@ export default function HomeView() {
                     SUA ARTE NA BREAKR
                   </h3>
                   <p className="text-[12px] text-white/80 mt-1.5 leading-relaxed">
-                    Sua arte estampada no próximo lançamento! Envie ilustrações,
-                    grafites ou tipografias autorais.
+                    Sua arte estampada no próximo lançamento!
+                    <br />
+                    Envie ilustrações, grafites ou tipografias autorais.
                   </p>
                 </div>
                 <button
@@ -402,8 +404,9 @@ export default function HomeView() {
               03 // SUBA NO PÓDIO
             </span>
             <p className="mt-2 text-[13px] text-black/80 leading-relaxed font-medium">
-              Ao fim do ciclo, os 3 primeiros de cada aba entram no Hall da Fama
-              e podem receber cupons, vouchers e ver sua arte virar estampa!
+              Ao fim do ciclo, os 3 primeiros de cada ranking recebem prêmios,
+              entram no Hall da Fama e podem ver sua arte virar estampa, além de
+              aparecerem nas redes da Breakr.
             </p>
           </div>
         </div>

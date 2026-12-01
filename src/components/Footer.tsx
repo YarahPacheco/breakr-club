@@ -121,14 +121,15 @@ export default function Footer() {
               <p className="font-bold text-white">BREAKR</p>
               <p className="text-[12px] text-white/75">{companyCnpj}</p>
               <p className="text-[12px] text-white/60">São Paulo, Brasil</p>
-              <p className="pt-1.5">
+              <p className="pt-1.5 text-[12px] text-white/85">
+                <span>Instagram Oficial </span>
                 <a
                   href={INSTAGRAM_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 font-extrabold text-breakr-lime underline hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1 font-extrabold text-breakr-lime underline hover:text-white transition-colors"
                 >
-                  <span>Instagram Oficial @breakr2025</span>
+                  <span>@breakr2025</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </p>
