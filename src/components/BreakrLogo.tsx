@@ -37,7 +37,7 @@ export default function BreakrLogo({
             fontSize="36"
             letterSpacing="1.5"
             style={{
-              fontFamily: "var(--font-display), Impact, Arial Black, sans-serif",
+              fontFamily: "'Arial Black', 'Segoe UI Black', Impact, sans-serif",
             }}
           >
             BREAKR

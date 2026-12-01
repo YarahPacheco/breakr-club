@@ -15,11 +15,23 @@ export default function Footer() {
         <div>
           <BreakrLogo className="h-10 w-auto" />
 
-          <h3 className="font-display text-[30px] md:text-[44px] leading-[0.98] uppercase mt-5 text-white">
-            MOVIMENTO É LIBERDADE.
+          <h3 className="font-display text-[36px] md:text-[52px] leading-[0.9] uppercase mt-5 text-white">
+            BREAKR É ATITUDE.
             <br />
-            <span className="text-breakr-lime">BREAKR É ATITUDE.</span>
+            <span className="text-breakr-lime">MOVIMENTO É LIBERDADE.</span>
           </h3>
+
+          <div className="mt-3 flex flex-wrap gap-2 text-[10px] font-extrabold uppercase tracking-widest text-breakr-lime">
+            <span className="border border-white/20 bg-white/5 px-2.5 py-1">
+              STREETWEAR URBANO
+            </span>
+            <span className="border border-white/20 bg-white/5 px-2.5 py-1">
+              POSTE E CONCORRA A PRÊMIOS
+            </span>
+            <span className="border border-white/20 bg-white/5 px-2.5 py-1">
+              SUA ARTE ESTAMPADA
+            </span>
+          </div>
 
           <p className="mt-4 text-[14px] md:text-[15px] text-white/85 max-w-[56ch] leading-relaxed">
             Streetwear urbano com modelagem pesada e estampas autorais

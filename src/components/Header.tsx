@@ -99,17 +99,17 @@ export default function Header() {
 
   return (
     <>
-      {/* Faixa Superior em Movimento (Frases oficiais @breakr2025) */}
+      {/* Faixa Superior em Movimento */}
       <div className="bg-breakr-lime text-black text-[11px] font-extrabold tracking-[0.18em] py-2 overflow-hidden whitespace-nowrap border-b border-black">
         <div className="animate-marquee inline-flex gap-10">
           <span>
-            STREETWEAR URBANO • MOVIMENTO É LIBERDADE • BREAKR É ATITUDE • ATITUDE SEM LIMITES •
+            BREAKR É ATITUDE • STREETWEAR URBANO • POSTE E CONCORRA A PRÊMIOS • SUA ARTE ESTAMPADA • MOVIMENTO É LIBERDADE •
           </span>
           <span>
-            STREETWEAR URBANO • MOVIMENTO É LIBERDADE • BREAKR É ATITUDE • ATITUDE SEM LIMITES •
+            BREAKR É ATITUDE • STREETWEAR URBANO • POSTE E CONCORRA A PRÊMIOS • SUA ARTE ESTAMPADA • MOVIMENTO É LIBERDADE •
           </span>
           <span>
-            STREETWEAR URBANO • MOVIMENTO É LIBERDADE • BREAKR É ATITUDE • ATITUDE SEM LIMITES •
+            BREAKR É ATITUDE • STREETWEAR URBANO • POSTE E CONCORRA A PRÊMIOS • SUA ARTE ESTAMPADA • MOVIMENTO É LIBERDADE •
           </span>
         </div>
       </div>

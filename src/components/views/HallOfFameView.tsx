@@ -150,7 +150,7 @@ export default function HallOfFameView() {
           <Award className="w-3.5 h-3.5" /> HISTÓRICO OFICIAL DE VENCEDORES
         </div>
 
-        <h1 className="font-display text-[34px] sm:text-[46px] md:text-[54px] uppercase leading-[0.95] mt-3 text-white">
+        <h1 className="font-display text-[42px] sm:text-[54px] md:text-[64px] uppercase leading-[0.9] mt-3 text-white">
           HALL DA FAMA <span className="text-amber-400">BREAKR</span>
         </h1>
 

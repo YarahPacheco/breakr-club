@@ -58,22 +58,23 @@ export default function HomeView() {
             <Sparkles className="w-3.5 h-3.5" /> COMUNIDADE OFICIAL BREAKR
           </div>
 
-          <h1 className="font-display text-[38px] sm:text-[54px] xl:text-[66px] leading-[0.96] uppercase text-white">
-            MOVIMENTO É LIBERDADE.
+          <h1 className="font-display text-[48px] sm:text-[68px] xl:text-[84px] leading-[0.88] uppercase text-white">
+            ATITUDE REAL.
             <br />
-            <span className="text-breakr-lime">BREAKR É ATITUDE.</span>
+            ARTE AUTORAL.
+            <br />
+            <span className="text-breakr-lime">BREAK RULES.</span>
           </h1>
 
           {/* Texto de apoio em alto contraste para leitura clara */}
           <p className="mt-5 text-[15px] md:text-[17px] text-[#F4F4F0] font-medium max-w-[54ch] leading-relaxed">
-            O ponto de encontro de quem vive o streetwear urbano da{" "}
-            <strong className="text-breakr-lime">Breakr</strong>. Publique fotos
-            radicais ou envie sua arte autoral para inspirar novas camisetas da
-            marca. Os mais votados de cada ciclo{" "}
-            <strong className="underline decoration-breakr-lime underline-offset-4">
-              podem levar
-            </strong>{" "}
-            cupons, combos, frete grátis e benefícios definidos a cada temporada.
+            O ponto de encontro de quem veste{" "}
+            <strong className="text-breakr-lime">Breakr</strong>.
+            <br />
+            Publique fotos vivendo no limite ou envie sua arte autoral para
+            inspirar novas estampas da marca. Os mais votados de cada ciclo
+            podem levar cupons, vouchers, peças oficiais e aparecerão nas redes
+            sociais da Breakr.
           </p>
 
           <div className="mt-7 flex flex-wrap gap-3">
@@ -218,13 +219,12 @@ export default function HomeView() {
                   <span className="inline-block bg-breakr-lime text-black text-[10px] font-black px-2 py-0.5 uppercase tracking-wider">
                     ABA 01 • AÇÃO & ATITUDE
                   </span>
-                  <h3 className="font-display text-[24px] uppercase leading-tight mt-2">
+                  <h3 className="font-display text-[28px] uppercase leading-none mt-2">
                     NÃO POSTE, QUEBRE
                   </h3>
-                  <p className="text-[12px] text-white/80 mt-1 leading-relaxed">
-                    Fotos radicais, manobras e lifestyle urbano. Os campeões vão
-                    para o Hall da Fama, ganham destaque nas redes da Breakr e
-                    podem levar benefícios do ciclo.
+                  <p className="text-[12px] text-white/80 mt-1.5 leading-relaxed">
+                    Galeria de quem vive o espírito Break Rules. Poste sua
+                    manobra, esporte radical ou atitude.
                   </p>
                 </div>
                 <button
@@ -290,13 +290,12 @@ export default function HomeView() {
                   <span className="inline-block bg-breakr-red text-white text-[10px] font-black px-2 py-0.5 uppercase tracking-wider">
                     ABA 02 • ARTE AUTORAL
                   </span>
-                  <h3 className="font-display text-[24px] uppercase leading-tight mt-2">
+                  <h3 className="font-display text-[28px] uppercase leading-none mt-2">
                     SUA ARTE NA BREAKR
                   </h3>
-                  <p className="text-[12px] text-white/80 mt-1 leading-relaxed">
-                    Envie desenhos e criações próprias. Além do Hall da Fama e
-                    dos benefícios do ciclo, a arte vencedora pode ser estampada
-                    em uma camiseta oficial da Breakr!
+                  <p className="text-[12px] text-white/80 mt-1.5 leading-relaxed">
+                    Sua arte estampada no próximo lançamento! Envie ilustrações,
+                    grafites ou tipografias autorais.
                   </p>
                 </div>
                 <button

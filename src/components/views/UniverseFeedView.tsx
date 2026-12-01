@@ -94,7 +94,7 @@ export default function UniverseFeedView({ universe }: { universe: Universe }) {
             )}
           </div>
 
-          <h1 className="font-display text-[34px] sm:text-[48px] md:text-[56px] uppercase leading-[0.95] mt-3">
+          <h1 className="font-display text-[42px] sm:text-[56px] md:text-[68px] uppercase leading-[0.9] mt-3">
             {isQuebre ? (
               <>
                 NÃO POSTE, <span className="text-breakr-lime">QUEBRE.</span>
@@ -106,10 +106,10 @@ export default function UniverseFeedView({ universe }: { universe: Universe }) {
             )}
           </h1>
 
-          <p className="mt-2.5 text-[14px] md:text-[15px] text-white/85 max-w-[60ch] leading-relaxed">
+          <p className="mt-3 text-[14px] md:text-[16px] text-white/90 max-w-[60ch] leading-relaxed">
             {isQuebre
-              ? "Publique sua manobra, esporte radical ou atitude urbana. Os mais votados entram para o Hall da Fama, aparecem nas redes da Breakr e podem levar benefícios do ciclo."
-              : "Envie ilustrações, grafites ou artes próprias. Além do Hall da Fama e dos benefícios do ciclo, a arte vencedora pode virar estampa oficial de uma camiseta da Breakr!"}
+              ? "Galeria de quem vive o espírito Break Rules. Poste sua manobra, esporte radical ou atitude."
+              : "Sua arte estampada no próximo lançamento! Envie ilustrações, grafites ou tipografias autorais."}
           </p>
         </div>
 
