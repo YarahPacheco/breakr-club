@@ -91,6 +91,11 @@ interface BreakrContextValue {
 
   registerUser: (input: RegisterInput) => Promise<{ ok: boolean; error?: string }>;
   loginUser: (identifier: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  resetUserPassword: (
+    email: string,
+    username: string,
+    newPassword: string
+  ) => Promise<{ ok: boolean; message?: string; error?: string }>;
   switchDemoRole: (mode: "visitor" | "member" | "admin") => void;
   logout: () => void;
   updateOwnProfile: (data: {
@@ -433,6 +438,64 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     setCurrentUserId(found.id);
     setAuthModalOpen(false);
     notify(`Olá novamente, @${found.username}!`);
+    return { ok: true };
+  };
+
+  const resetUserPassword = async (
+    email: string,
+    username: string,
+    newPassword: string
+  ): Promise<{ ok: boolean; message?: string; error?: string }> => {
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanUser = username.trim().toLowerCase().replace(/^@/, "");
+
+    if (!cleanEmail || !cleanEmail.includes("@")) {
+      return { ok: false, error: "Informe o e-mail cadastrado na sua conta." };
+    }
+
+    if (isSupabaseConfigured && supabase) {
+      const { error: sbErr } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+        redirectTo: typeof window !== "undefined" ? window.location.origin : undefined,
+      });
+      if (sbErr) {
+        return { ok: false, error: sbErr.message };
+      }
+      notify("Link de redefinição enviado para o seu e-mail!");
+      return {
+        ok: true,
+        message: "Enviamos um link de redefinição para o seu e-mail.",
+      };
+    }
+
+    if (!cleanUser) {
+      return { ok: false, error: "Confirme também o seu @username cadastrado." };
+    }
+    if (!newPassword || newPassword.length < 6) {
+      return {
+        ok: false,
+        error: "A nova senha deve ter no mínimo 6 caracteres.",
+      };
+    }
+
+    const found = profiles.find(
+      (p) =>
+        p.email.toLowerCase() === cleanEmail &&
+        p.username.toLowerCase() === cleanUser
+    );
+
+    if (!found) {
+      return {
+        ok: false,
+        error: "Não encontramos uma conta combinando este e-mail e @username.",
+      };
+    }
+
+    setProfiles((prev) =>
+      prev.map((p) => (p.id === found.id ? { ...p, password: newPassword } : p))
+    );
+    setCurrentUserId(found.id);
+    setAuthModalOpen(false);
+    notify(`Senha redefinida com sucesso! Bem-vindo(a), @${found.username}.`);
     return { ok: true };
   };
 
@@ -881,6 +944,7 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
         notify,
         registerUser,
         loginUser,
+        resetUserPassword,
         switchDemoRole,
         logout,
         updateOwnProfile,

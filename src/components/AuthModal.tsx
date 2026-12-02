@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  KeyRound,
   Lock,
   ShieldCheck,
   Sparkles,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react";
 import { useBreakr } from "@/context/BreakrContext";
 import TermsOverlayModal from "@/components/TermsOverlayModal";
+import { isSupabaseConfigured } from "@/lib/supabase";
 
 export default function AuthModal() {
   const {
@@ -23,9 +25,10 @@ export default function AuthModal() {
     profiles,
     registerUser,
     loginUser,
+    resetUserPassword,
   } = useBreakr();
 
-  const [tab, setTab] = useState<"register" | "login">("register");
+  const [tab, setTab] = useState<"register" | "login" | "recover">("register");
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -36,6 +39,13 @@ export default function AuthModal() {
   const [loginIdentifier, setLoginIdentifier] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [showLoginPassword, setShowLoginPassword] = useState(false);
+
+  // Estado para Recuperação de Senha
+  const [recoverEmail, setRecoverEmail] = useState("");
+  const [recoverUsername, setRecoverUsername] = useState("");
+  const [recoverNewPass, setRecoverNewPass] = useState("");
+  const [showRecoverPass, setShowRecoverPass] = useState(false);
+  const [recoverSuccessMsg, setRecoverSuccessMsg] = useState<string | null>(null);
 
   const [termsReaderOpen, setTermsReaderOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -90,6 +100,28 @@ export default function AuthModal() {
     }
   };
 
+  const handleRecover = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setRecoverSuccessMsg(null);
+    setSubmitting(true);
+    const res = await resetUserPassword(
+      recoverEmail,
+      recoverUsername,
+      recoverNewPass
+    );
+    setSubmitting(false);
+    if (!res.ok) {
+      setError(res.error || "Não foi possível redefinir a senha.");
+    } else if (res.message) {
+      setRecoverSuccessMsg(res.message);
+    } else {
+      setRecoverEmail("");
+      setRecoverUsername("");
+      setRecoverNewPass("");
+    }
+  };
+
   return (
     <>
       <div
@@ -115,11 +147,13 @@ export default function AuthModal() {
             id="auth-modal-title"
             className="font-display text-[32px] md:text-[38px] leading-none uppercase"
           >
-            ENTRE NA DISPUTA
+            {tab === "recover" ? "RECUPERAR SENHA" : "ENTRE NA DISPUTA"}
           </h2>
           <p className="mt-2 text-[13px] text-white/75 leading-relaxed">
-            {authModalReason ||
-              "Cadastro rápido: apenas seu e-mail, seu @ exclusivo e uma senha segura."}
+            {tab === "recover"
+              ? "Esqueceu ou digitou errado? Redefina o acesso à sua conta abaixo."
+              : authModalReason ||
+                "Cadastro rápido: apenas seu e-mail, seu @ exclusivo e uma senha segura."}
           </p>
 
           {/* Abas Criar Conta / Entrar */}
@@ -129,6 +163,7 @@ export default function AuthModal() {
               onClick={() => {
                 setTab("register");
                 setError(null);
+                setRecoverSuccessMsg(null);
               }}
               className={`py-2.5 text-[11px] font-extrabold uppercase tracking-widest transition ${
                 tab === "register"
@@ -143,9 +178,10 @@ export default function AuthModal() {
               onClick={() => {
                 setTab("login");
                 setError(null);
+                setRecoverSuccessMsg(null);
               }}
               className={`py-2.5 text-[11px] font-extrabold uppercase tracking-widest transition ${
-                tab === "login"
+                tab === "login" || tab === "recover"
                   ? "bg-breakr-concrete text-black"
                   : "text-white/60 hover:text-white"
               }`}
@@ -160,7 +196,13 @@ export default function AuthModal() {
             </div>
           )}
 
-          {tab === "register" ? (
+          {recoverSuccessMsg && (
+            <div className="mt-4 bg-breakr-lime/20 border border-breakr-lime text-breakr-lime px-3.5 py-2.5 text-[12px] font-bold">
+              {recoverSuccessMsg}
+            </div>
+          )}
+
+          {tab === "register" && (
             <form onSubmit={handleRegister} className="mt-5 space-y-4">
               <div>
                 <label className="block text-[11px] font-extrabold uppercase tracking-wider mb-1.5">
@@ -300,7 +342,9 @@ export default function AuthModal() {
                 <span>Dados protegidos conforme a LGPD (Lei nº 13.709/2018)</span>
               </div>
             </form>
-          ) : (
+          )}
+
+          {tab === "login" && (
             <form onSubmit={handleLogin} className="mt-5 space-y-4">
               <div>
                 <label className="block text-[11px] font-extrabold uppercase tracking-wider mb-1.5">
@@ -317,9 +361,22 @@ export default function AuthModal() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-extrabold uppercase tracking-wider mb-1.5">
-                  SUA SENHA *
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-[11px] font-extrabold uppercase tracking-wider">
+                    SUA SENHA *
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setError(null);
+                      setTab("recover");
+                    }}
+                    className="text-[11px] font-bold text-breakr-lime underline hover:text-white"
+                  >
+                    Esqueci minha senha
+                  </button>
+                </div>
+
                 <div className="relative">
                   <Lock className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
@@ -378,10 +435,96 @@ export default function AuthModal() {
               </div>
             </form>
           )}
+
+          {tab === "recover" && (
+            <form onSubmit={handleRecover} className="mt-5 space-y-4">
+              <div>
+                <label className="block text-[11px] font-extrabold uppercase tracking-wider mb-1.5">
+                  E-MAIL CADASTRADO *
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={recoverEmail}
+                  onChange={(e) => setRecoverEmail(e.target.value)}
+                  placeholder="voce@email.com"
+                  className="w-full bg-black border border-white/20 px-3.5 py-2.5 text-[14px] focus:outline-none focus:border-breakr-lime"
+                />
+              </div>
+
+              {!isSupabaseConfigured && (
+                <>
+                  <div>
+                    <label className="block text-[11px] font-extrabold uppercase tracking-wider mb-1.5">
+                      CONFIRME SEU @USERNAME *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={recoverUsername}
+                      onChange={(e) => setRecoverUsername(e.target.value)}
+                      placeholder="Ex: kai.breaks"
+                      className="w-full bg-black border border-white/20 px-3.5 py-2.5 text-[14px] focus:outline-none focus:border-breakr-lime"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-extrabold uppercase tracking-wider mb-1.5">
+                      DEFINA SUA NOVA SENHA (MÍN. 6 CARACTERES) *
+                    </label>
+                    <div className="relative">
+                      <KeyRound className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type={showRecoverPass ? "text" : "password"}
+                        required
+                        minLength={6}
+                        value={recoverNewPass}
+                        onChange={(e) => setRecoverNewPass(e.target.value)}
+                        placeholder="Nova senha"
+                        className="w-full bg-black border border-white/20 pl-10 pr-10 py-2.5 text-[14px] focus:outline-none focus:border-breakr-lime"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowRecoverPass((v) => !v)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-white/55 hover:text-white"
+                      >
+                        {showRecoverPass ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full bg-breakr-lime text-black hover:bg-white py-3.5 font-extrabold uppercase tracking-wider text-[13px] transition"
+              >
+                {isSupabaseConfigured
+                  ? "ENVIAR LINK DE RECUPERAÇÃO POR E-MAIL"
+                  : "REDEFINIR SENHA E ENTRAR →"}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  setTab("login");
+                }}
+                className="w-full border border-white/20 py-2.5 text-[11px] font-bold uppercase tracking-wider text-white/75 hover:text-white"
+              >
+                ← Voltar para o Login
+              </button>
+            </form>
+          )}
         </div>
       </div>
 
-      {/* Modal de leitura dos Termos com botão "Li e Aceito — Continuar" sem sair do cadastro */}
+      {/* Modal de leitura dos Termos */}
       <TermsOverlayModal
         open={termsReaderOpen}
         onClose={() => setTermsReaderOpen(false)}

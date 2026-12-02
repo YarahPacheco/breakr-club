@@ -275,7 +275,7 @@ export default function CreatePostModal() {
                   }}
                   className="underline text-breakr-lime font-bold"
                 >
-                  Termos e Direitos Autorais (ler e aceitar)
+                  Termos e Direitos Autorais
                 </button>
                 . *
               </span>

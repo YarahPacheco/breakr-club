@@ -109,14 +109,14 @@ export default function TermsOverlayModal({
           </p>
         </div>
 
-        {/* Rodapé com botão "Aceitar e Continuar" */}
+        {/* Rodapé com botões limpos: Voltar / Li e Aceito */}
         <div className="p-4 border-t-2 border-black/15 bg-white flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 border-2 border-black text-[12px] font-extrabold uppercase tracking-wider hover:bg-black/5 transition"
+            className="px-5 py-2.5 border-2 border-black text-[12px] font-extrabold uppercase tracking-wider hover:bg-black/5 transition"
           >
-            Voltar sem marcar
+            VOLTAR
           </button>
           <button
             type="button"
@@ -127,7 +127,7 @@ export default function TermsOverlayModal({
             className="px-6 py-2.5 bg-black text-breakr-lime hover:bg-breakr-lime hover:text-black border-2 border-black text-[12px] font-black uppercase tracking-wider flex items-center justify-center gap-2 transition"
           >
             <Check className="w-4 h-4 stroke-[3]" />
-            <span>LI E ACEITO — CONTINUAR</span>
+            <span>LI E ACEITO</span>
           </button>
         </div>
       </div>

@@ -236,13 +236,11 @@ export default function HomeView() {
                   <h3 className="font-display text-[28px] uppercase leading-none mt-2">
                     NÃO POSTE, QUEBRE
                   </h3>
-                  <div className="mt-2.5 space-y-1.5 leading-relaxed">
-                    <p>
-                      <span className="bg-breakr-lime text-black px-2 py-0.5 text-[12px] font-extrabold inline-block">
-                        Galeria de quem vive o espírito Break Rules.
-                      </span>
+                  <div className="mt-2 space-y-0.5 leading-relaxed">
+                    <p className="text-[13px] font-extrabold text-white">
+                      Galeria de quem vive o espírito Break Rules.
                     </p>
-                    <p className="text-[12px] text-white/85 font-medium">
+                    <p className="text-[12px] text-white/75">
                       Poste sua manobra, esporte radical ou atitude.
                     </p>
                   </div>
@@ -313,13 +311,11 @@ export default function HomeView() {
                   <h3 className="font-display text-[28px] uppercase leading-none mt-2">
                     SUA ARTE NA BREAKR
                   </h3>
-                  <div className="mt-2.5 space-y-1.5 leading-relaxed">
-                    <p>
-                      <span className="bg-breakr-red text-white px-2 py-0.5 text-[12px] font-extrabold inline-block">
-                        Sua arte estampada no próximo lançamento!
-                      </span>
+                  <div className="mt-2 space-y-0.5 leading-relaxed">
+                    <p className="text-[13px] font-extrabold text-white">
+                      Sua arte estampada no próximo lançamento!
                     </p>
-                    <p className="text-[12px] text-white/85 font-medium">
+                    <p className="text-[12px] text-white/75">
                       Envie ilustrações, grafites ou tipografias autorais.
                     </p>
                   </div>

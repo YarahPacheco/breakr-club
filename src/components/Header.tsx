@@ -115,9 +115,9 @@ export default function Header() {
 
       {/* Cabeçalho Principal */}
       <header className="sticky top-0 z-40 bg-breakr-dark/95 backdrop-blur-md border-b border-white/15">
-        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 md:px-8 h-16 md:h-[72px] flex items-center justify-between gap-2">
-          {/* Logo Oficial Breakr */}
-          <div className="flex items-center gap-4 min-w-0">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 md:px-8 h-[68px] md:h-[80px] flex items-center justify-between gap-2">
+          {/* Logo Oficial Breakr Maior + Timer Fixo Destacado */}
+          <div className="flex items-center gap-4 md:gap-5 min-w-0">
             <button
               onClick={() => {
                 setView("home");
@@ -126,17 +126,21 @@ export default function Header() {
               className="text-left hover:opacity-90 transition shrink-0"
               aria-label="Ir para a página inicial da Breakr Club"
             >
-              <BreakrLogo className="h-8 sm:h-9 md:h-10 w-auto" />
+              <BreakrLogo className="h-10 sm:h-11 md:h-12 w-auto" />
             </button>
 
             {activeCycle && (
-              <div className="hidden xl:flex items-center gap-2 text-[11px] font-bold tracking-wider bg-white/5 border border-white/15 px-3 py-1.5 text-white/90">
-                <span className="w-2 h-2 rounded-full bg-breakr-lime animate-pulse" />
-                <span>CICLO #{String(activeCycle.number).padStart(2, "0")}</span>
-                <span className="text-white/35">|</span>
-                <Clock className="w-3.5 h-3.5 text-breakr-lime" />
-                <span>
-                  {countdown.d}d {String(countdown.h).padStart(2, "0")}h{" "}
+              <div className="hidden lg:flex items-center gap-2.5 bg-black border-2 border-breakr-lime px-3.5 py-1.5 shadow-[0_0_14px_rgba(210,255,0,0.12)]">
+                <span className="inline-flex items-center gap-1.5 bg-breakr-lime text-black px-2 py-0.5 text-[11px] font-black uppercase tracking-wider">
+                  <span className="w-2 h-2 rounded-full bg-black animate-pulse" />
+                  CICLO #{String(activeCycle.number).padStart(2, "0")}
+                </span>
+                <Clock className="w-4 h-4 text-breakr-lime shrink-0" />
+                <span className="text-[13px] font-black tracking-wide text-white">
+                  {countdown.d}d{" "}
+                  <span className="text-breakr-lime">
+                    {String(countdown.h).padStart(2, "0")}h
+                  </span>{" "}
                   {String(countdown.m).padStart(2, "0")}m
                 </span>
               </div>
