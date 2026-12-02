@@ -116,9 +116,9 @@ export default function Header() {
 
       {/* Cabeçalho Principal */}
       <header className="sticky top-0 z-40 bg-breakr-dark/95 backdrop-blur-md border-b border-white/15">
-        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 md:px-8 h-[68px] md:h-[80px] flex items-center justify-between gap-2">
-          {/* Logo Oficial Breakr Maior + Timer Fixo Destacado */}
-          <div className="flex items-center gap-4 md:gap-5 min-w-0">
+        <div className="max-w-[1440px] mx-auto px-2.5 sm:px-6 md:px-8 h-[64px] md:h-[80px] flex items-center justify-between gap-1.5 sm:gap-3">
+          {/* Logo Oficial Breakr Responsiva + Timer Fixo */}
+          <div className="flex items-center gap-3 md:gap-5 shrink-0">
             <button
               onClick={() => {
                 setView("home");
@@ -127,7 +127,7 @@ export default function Header() {
               className="text-left hover:opacity-90 transition shrink-0"
               aria-label="Ir para a página inicial da Breakr Club"
             >
-              <BreakrLogo className="h-10 sm:h-11 md:h-12 w-auto" />
+              <BreakrLogo className="h-7 min-[400px]:h-8 sm:h-10 md:h-12 w-auto" />
             </button>
 
             {activeCycle && (
@@ -145,7 +145,7 @@ export default function Header() {
           </div>
 
           {/* Botões Simétricos (Mesma altura h-9 no mobile!) */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
             {/* Atalho rápido de perfil de demonstração (apenas em ambiente sem banco conectado) */}
             {!isSupabaseConfigured && (
               <div className="hidden lg:flex items-center bg-breakr-card border border-white/15 text-[10px] font-bold uppercase tracking-wider h-9 p-0.5">
@@ -184,10 +184,10 @@ export default function Header() {
 
             <button
               onClick={() => openOfficialStore("header_loja")}
-              className="h-9 px-3 sm:px-4 bg-breakr-concrete text-black hover:bg-breakr-lime border border-breakr-concrete hover:border-breakr-lime transition-colors text-[11px] font-extrabold uppercase tracking-wider inline-flex items-center justify-center gap-1.5"
+              className="h-9 px-2.5 sm:px-4 bg-breakr-concrete text-black hover:bg-breakr-lime border border-breakr-concrete hover:border-breakr-lime transition-colors text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider inline-flex items-center justify-center gap-1"
             >
               <span>LOJA</span>
-              <ExternalLink className="w-3.5 h-3.5" />
+              <ExternalLink className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             </button>
 
             <button
@@ -248,9 +248,9 @@ export default function Header() {
             ) : (
               <button
                 onClick={() => openAuthModal()}
-                className="h-9 px-3 sm:px-4 border border-white/35 bg-breakr-card hover:border-breakr-lime hover:text-breakr-lime text-[11px] font-extrabold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition"
+                className="h-9 px-2.5 sm:px-4 border border-white/35 bg-breakr-card hover:border-breakr-lime hover:text-breakr-lime text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider inline-flex items-center justify-center gap-1 transition"
               >
-                <User className="w-3.5 h-3.5" />
+                <User className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                 <span>ENTRAR</span>
               </button>
             )}

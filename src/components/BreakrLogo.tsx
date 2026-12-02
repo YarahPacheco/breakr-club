@@ -13,12 +13,12 @@ export default function BreakrLogo({
   showClubBadge?: boolean;
 }) {
   return (
-    <span className="inline-flex items-center gap-2.5 select-none">
+    <span className="inline-flex items-center gap-1.5 sm:gap-2.5 select-none shrink-0">
       <svg
-        viewBox="0 0 230 74"
+        viewBox="14 4 202 66"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className={className}
+        className={`${className} shrink-0`}
         aria-label="BREAKR"
       >
         <g transform="rotate(-7 115 37)">
@@ -50,7 +50,7 @@ export default function BreakrLogo({
       </svg>
 
       {showClubBadge && (
-        <span className="bg-breakr-lime text-black text-[10px] font-black tracking-[0.2em] px-2 py-0.5 uppercase leading-tight">
+        <span className="bg-breakr-lime text-black text-[9px] sm:text-[10px] font-black tracking-[0.16em] sm:tracking-[0.2em] px-1.5 sm:px-2 py-0.5 uppercase leading-tight shrink-0">
           CLUB
         </span>
       )}
