@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   CheckCircle2,
   Eye,
   EyeOff,
   KeyRound,
   Lock,
+  Mail,
   ShieldCheck,
   Sparkles,
   UserCheck,
@@ -25,7 +26,10 @@ export default function AuthModal() {
     profiles,
     registerUser,
     loginUser,
-    resetUserPassword,
+    requestPasswordRecovery,
+    confirmPasswordRecovery,
+    isSupabaseRecoverySession,
+    completeSupabaseNewPassword,
   } = useBreakr();
 
   const [tab, setTab] = useState<"register" | "login" | "recover">("register");
@@ -40,16 +44,24 @@ export default function AuthModal() {
   const [loginPassword, setLoginPassword] = useState("");
   const [showLoginPassword, setShowLoginPassword] = useState(false);
 
-  // Estado para Recuperação de Senha
+  // Fluxo seguro de Recuperação em 2 Etapas (Verificação por E-mail)
+  const [recoverStep, setRecoverStep] = useState<"request" | "verify">("request");
   const [recoverEmail, setRecoverEmail] = useState("");
-  const [recoverUsername, setRecoverUsername] = useState("");
+  const [recoverCode, setRecoverCode] = useState("");
   const [recoverNewPass, setRecoverNewPass] = useState("");
   const [showRecoverPass, setShowRecoverPass] = useState(false);
   const [recoverSuccessMsg, setRecoverSuccessMsg] = useState<string | null>(null);
+  const [simulatedInboxCode, setSimulatedInboxCode] = useState<string | null>(null);
 
   const [termsReaderOpen, setTermsReaderOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (isSupabaseRecoverySession) {
+      setTab("recover");
+    }
+  }, [isSupabaseRecoverySession]);
 
   if (!authModalOpen) return null;
 
@@ -100,25 +112,50 @@ export default function AuthModal() {
     }
   };
 
-  const handleRecover = async (e: React.FormEvent) => {
+  const handleRequestRecovery = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setRecoverSuccessMsg(null);
     setSubmitting(true);
-    const res = await resetUserPassword(
+    const res = await requestPasswordRecovery(recoverEmail);
+    setSubmitting(false);
+    if (!res.ok) {
+      setError(res.error || "Não foi possível enviar a recuperação.");
+      return;
+    }
+    setRecoverSuccessMsg(res.message || null);
+    if (!isSupabaseConfigured && res.devCode) {
+      setSimulatedInboxCode(res.devCode);
+      setRecoverStep("verify");
+    }
+  };
+
+  const handleVerifyRecovery = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setSubmitting(true);
+
+    if (isSupabaseRecoverySession) {
+      const res = await completeSupabaseNewPassword(recoverNewPass);
+      setSubmitting(false);
+      if (!res.ok) setError(res.error || "Erro ao atualizar senha.");
+      return;
+    }
+
+    const res = await confirmPasswordRecovery(
       recoverEmail,
-      recoverUsername,
+      recoverCode,
       recoverNewPass
     );
     setSubmitting(false);
     if (!res.ok) {
-      setError(res.error || "Não foi possível redefinir a senha.");
-    } else if (res.message) {
-      setRecoverSuccessMsg(res.message);
+      setError(res.error || "Código inválido.");
     } else {
       setRecoverEmail("");
-      setRecoverUsername("");
+      setRecoverCode("");
       setRecoverNewPass("");
+      setSimulatedInboxCode(null);
+      setRecoverStep("request");
     }
   };
 
@@ -151,7 +188,7 @@ export default function AuthModal() {
           </h2>
           <p className="mt-2 text-[13px] text-white/75 leading-relaxed">
             {tab === "recover"
-              ? "Esqueceu ou digitou errado? Redefina o acesso à sua conta abaixo."
+              ? "Enviaremos uma confirmação exclusiva para o seu e-mail antes de liberar a troca de senha."
               : authModalReason ||
                 "Cadastro rápido: apenas seu e-mail, seu @ exclusivo e uma senha segura."}
           </p>
@@ -197,8 +234,17 @@ export default function AuthModal() {
           )}
 
           {recoverSuccessMsg && (
-            <div className="mt-4 bg-breakr-lime/20 border border-breakr-lime text-breakr-lime px-3.5 py-2.5 text-[12px] font-bold">
-              {recoverSuccessMsg}
+            <div className="mt-4 bg-breakr-lime/15 border border-breakr-lime text-white px-3.5 py-2.5 text-[12px] space-y-1">
+              <p className="font-bold text-breakr-lime">{recoverSuccessMsg}</p>
+              {simulatedInboxCode && (
+                <p className="text-[11px] text-white/80">
+                  [Ambiente Local sem servidor SMTP — simulando o e-mail que chega na caixa privada do dono: código{" "}
+                  <strong className="bg-black px-1.5 py-0.5 text-breakr-lime">
+                    {simulatedInboxCode}
+                  </strong>
+                  ]
+                </p>
+              )}
             </div>
           )}
 
@@ -369,6 +415,8 @@ export default function AuthModal() {
                     type="button"
                     onClick={() => {
                       setError(null);
+                      setRecoverSuccessMsg(null);
+                      setRecoverStep("request");
                       setTab("recover");
                     }}
                     className="text-[11px] font-bold text-breakr-lime underline hover:text-white"
@@ -436,41 +484,75 @@ export default function AuthModal() {
             </form>
           )}
 
+          {/* RECUPERAÇÃO SEGURA EM 2 ETAPAS (EXIGE ACESSO À CAIXA DE ENTRADA DO E-MAIL!) */}
           {tab === "recover" && (
-            <form onSubmit={handleRecover} className="mt-5 space-y-4">
-              <div>
-                <label className="block text-[11px] font-extrabold uppercase tracking-wider mb-1.5">
-                  E-MAIL CADASTRADO *
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={recoverEmail}
-                  onChange={(e) => setRecoverEmail(e.target.value)}
-                  placeholder="voce@email.com"
-                  className="w-full bg-black border border-white/20 px-3.5 py-2.5 text-[14px] focus:outline-none focus:border-breakr-lime"
-                />
-              </div>
-
-              {!isSupabaseConfigured && (
-                <>
+            <div className="mt-5">
+              {!isSupabaseRecoverySession && recoverStep === "request" ? (
+                <form onSubmit={handleRequestRecovery} className="space-y-4">
                   <div>
                     <label className="block text-[11px] font-extrabold uppercase tracking-wider mb-1.5">
-                      CONFIRME SEU @USERNAME *
+                      DIGITE SEU E-MAIL CADASTRADO *
                     </label>
-                    <input
-                      type="text"
-                      required
-                      value={recoverUsername}
-                      onChange={(e) => setRecoverUsername(e.target.value)}
-                      placeholder="Ex: kai.breaks"
-                      className="w-full bg-black border border-white/20 px-3.5 py-2.5 text-[14px] focus:outline-none focus:border-breakr-lime"
-                    />
+                    <div className="relative">
+                      <Mail className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="email"
+                        required
+                        value={recoverEmail}
+                        onChange={(e) => setRecoverEmail(e.target.value)}
+                        placeholder="voce@email.com"
+                        className="w-full bg-black border border-white/20 pl-10 pr-3.5 py-2.5 text-[14px] focus:outline-none focus:border-breakr-lime"
+                      />
+                    </div>
+                    <span className="block text-[11px] text-white/50 mt-1.5">
+                      Somente quem tem acesso à caixa de entrada deste e-mail
+                      receberá o código/link secreto para criar uma nova senha.
+                    </span>
                   </div>
 
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full bg-breakr-lime text-black hover:bg-white py-3.5 font-extrabold uppercase tracking-wider text-[12px] transition"
+                  >
+                    ENVIAR CONFIRMAÇÃO PARA MEU E-MAIL →
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setError(null);
+                      setTab("login");
+                    }}
+                    className="w-full border border-white/20 py-2.5 text-[11px] font-bold uppercase tracking-wider text-white/75 hover:text-white"
+                  >
+                    ← Voltar para o Login
+                  </button>
+                </form>
+              ) : (
+                <form onSubmit={handleVerifyRecovery} className="space-y-4">
+                  {!isSupabaseRecoverySession && (
+                    <div>
+                      <label className="block text-[11px] font-extrabold uppercase tracking-wider mb-1.5">
+                        CÓDIGO DE 6 DÍGITOS RECEBIDO NO SEU E-MAIL *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        maxLength={6}
+                        value={recoverCode}
+                        onChange={(e) =>
+                          setRecoverCode(e.target.value.replace(/\D/g, ""))
+                        }
+                        placeholder="000000"
+                        className="w-full bg-black border border-white/25 px-3.5 py-2.5 text-[16px] font-black tracking-[0.3em] text-center focus:outline-none focus:border-breakr-lime"
+                      />
+                    </div>
+                  )}
+
                   <div>
                     <label className="block text-[11px] font-extrabold uppercase tracking-wider mb-1.5">
-                      DEFINA SUA NOVA SENHA (MÍN. 6 CARACTERES) *
+                      NOVA SENHA (MÍN. 6 CARACTERES) *
                     </label>
                     <div className="relative">
                       <KeyRound className="w-4 h-4 text-white/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -480,7 +562,7 @@ export default function AuthModal() {
                         minLength={6}
                         value={recoverNewPass}
                         onChange={(e) => setRecoverNewPass(e.target.value)}
-                        placeholder="Nova senha"
+                        placeholder="Digite a nova senha"
                         className="w-full bg-black border border-white/20 pl-10 pr-10 py-2.5 text-[14px] focus:outline-none focus:border-breakr-lime"
                       />
                       <button
@@ -496,35 +578,32 @@ export default function AuthModal() {
                       </button>
                     </div>
                   </div>
-                </>
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full bg-breakr-lime text-black hover:bg-white py-3.5 font-extrabold uppercase tracking-wider text-[12px] transition"
+                  >
+                    CONFIRMAR CÓDIGO E SALVAR NOVA SENHA →
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRecoverStep("request");
+                      setError(null);
+                    }}
+                    className="w-full border border-white/20 py-2.5 text-[11px] font-bold uppercase tracking-wider text-white/75 hover:text-white"
+                  >
+                    ← Reenviar ou trocar e-mail
+                  </button>
+                </form>
               )}
-
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full bg-breakr-lime text-black hover:bg-white py-3.5 font-extrabold uppercase tracking-wider text-[13px] transition"
-              >
-                {isSupabaseConfigured
-                  ? "ENVIAR LINK DE RECUPERAÇÃO POR E-MAIL"
-                  : "REDEFINIR SENHA E ENTRAR →"}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setError(null);
-                  setTab("login");
-                }}
-                className="w-full border border-white/20 py-2.5 text-[11px] font-bold uppercase tracking-wider text-white/75 hover:text-white"
-              >
-                ← Voltar para o Login
-              </button>
-            </form>
+            </div>
           )}
         </div>
       </div>
 
-      {/* Modal de leitura dos Termos */}
       <TermsOverlayModal
         open={termsReaderOpen}
         onClose={() => setTermsReaderOpen(false)}

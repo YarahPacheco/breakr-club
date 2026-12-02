@@ -91,11 +91,18 @@ interface BreakrContextValue {
 
   registerUser: (input: RegisterInput) => Promise<{ ok: boolean; error?: string }>;
   loginUser: (identifier: string, password: string) => Promise<{ ok: boolean; error?: string }>;
-  resetUserPassword: (
+  requestPasswordRecovery: (
+    email: string
+  ) => Promise<{ ok: boolean; devCode?: string; message?: string; error?: string }>;
+  confirmPasswordRecovery: (
     email: string,
-    username: string,
+    code: string,
     newPassword: string
-  ) => Promise<{ ok: boolean; message?: string; error?: string }>;
+  ) => Promise<{ ok: boolean; error?: string }>;
+  isSupabaseRecoverySession: boolean;
+  completeSupabaseNewPassword: (
+    newPassword: string
+  ) => Promise<{ ok: boolean; error?: string }>;
   switchDemoRole: (mode: "visitor" | "member" | "admin") => void;
   logout: () => void;
   updateOwnProfile: (data: {
@@ -161,6 +168,11 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
   const [contactTargetPostId, setContactTargetPostId] = useState<string | undefined>(undefined);
   const [sharePayload, setSharePayload] = useState<SharePayload | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [pendingRecoveryCodes, setPendingRecoveryCodes] = useState<
+    Record<string, string>
+  >({});
+  const [isSupabaseRecoverySession, setIsSupabaseRecoverySession] =
+    useState(false);
 
   const notify = (msg: string) => {
     setToast(msg);
@@ -199,6 +211,19 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
       }
     }
     setHydrated(true);
+
+    // Escuta o link oficial criptografado de recuperação de senha enviado por e-mail pelo Supabase
+    if (isSupabaseConfigured && supabase) {
+      const { data: listener } = supabase.auth.onAuthStateChange((event) => {
+        if (event === "PASSWORD_RECOVERY") {
+          setIsSupabaseRecoverySession(true);
+          setAuthModalOpen(true);
+        }
+      });
+      return () => {
+        listener.subscription.unsubscribe();
+      };
+    }
   }, []);
 
   useEffect(() => {
@@ -441,34 +466,66 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     return { ok: true };
   };
 
-  const resetUserPassword = async (
-    email: string,
-    username: string,
-    newPassword: string
-  ): Promise<{ ok: boolean; message?: string; error?: string }> => {
+  // Etapa 1: Envia link/código secreto exclusivamente para a caixa de entrada do e-mail cadastrado
+  const requestPasswordRecovery = async (
+    email: string
+  ): Promise<{ ok: boolean; devCode?: string; message?: string; error?: string }> => {
     const cleanEmail = email.trim().toLowerCase();
-    const cleanUser = username.trim().toLowerCase().replace(/^@/, "");
-
     if (!cleanEmail || !cleanEmail.includes("@")) {
-      return { ok: false, error: "Informe o e-mail cadastrado na sua conta." };
+      return { ok: false, error: "Informe um endereço de e-mail válido." };
     }
 
     if (isSupabaseConfigured && supabase) {
-      const { error: sbErr } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
-        redirectTo: typeof window !== "undefined" ? window.location.origin : undefined,
-      });
+      const { error: sbErr } = await supabase.auth.resetPasswordForEmail(
+        cleanEmail,
+        {
+          redirectTo:
+            typeof window !== "undefined" ? window.location.origin : undefined,
+        }
+      );
       if (sbErr) {
         return { ok: false, error: sbErr.message };
       }
-      notify("Link de redefinição enviado para o seu e-mail!");
       return {
         ok: true,
-        message: "Enviamos um link de redefinição para o seu e-mail.",
+        message:
+          "Se este e-mail estiver cadastrado, enviamos um link exclusivo de confirmação para sua caixa de entrada.",
       };
     }
 
-    if (!cleanUser) {
-      return { ok: false, error: "Confirme também o seu @username cadastrado." };
+    // Modo de desenvolvimento local (antes de conectar o servidor de e-mail do Supabase no Passo 2)
+    const found = profiles.find((p) => p.email.toLowerCase() === cleanEmail);
+    if (!found) {
+      return {
+        ok: false,
+        error: "Nenhuma conta encontrada com este e-mail.",
+      };
+    }
+
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    setPendingRecoveryCodes((prev) => ({ ...prev, [cleanEmail]: code }));
+    return {
+      ok: true,
+      devCode: code,
+      message:
+        "Código de verificação de 6 dígitos enviado para o e-mail do titular.",
+    };
+  };
+
+  // Etapa 2 (Modo Local): Valida o código secreto recebido no e-mail antes de permitir nova senha
+  const confirmPasswordRecovery = async (
+    email: string,
+    code: string,
+    newPassword: string
+  ): Promise<{ ok: boolean; error?: string }> => {
+    const cleanEmail = email.trim().toLowerCase();
+    const expectedCode = pendingRecoveryCodes[cleanEmail];
+
+    if (!expectedCode || code.trim() !== expectedCode) {
+      return {
+        ok: false,
+        error: "Código de verificação inválido ou expirado.",
+      };
     }
     if (!newPassword || newPassword.length < 6) {
       return {
@@ -477,26 +534,43 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
       };
     }
 
-    const found = profiles.find(
-      (p) =>
-        p.email.toLowerCase() === cleanEmail &&
-        p.username.toLowerCase() === cleanUser
-    );
-
+    const found = profiles.find((p) => p.email.toLowerCase() === cleanEmail);
     if (!found) {
-      return {
-        ok: false,
-        error: "Não encontramos uma conta combinando este e-mail e @username.",
-      };
+      return { ok: false, error: "Conta não localizada." };
     }
 
     setProfiles((prev) =>
       prev.map((p) => (p.id === found.id ? { ...p, password: newPassword } : p))
     );
+    setPendingRecoveryCodes((prev) => {
+      const copy = { ...prev };
+      delete copy[cleanEmail];
+      return copy;
+    });
     setCurrentUserId(found.id);
     setAuthModalOpen(false);
-    notify(`Senha redefinida com sucesso! Bem-vindo(a), @${found.username}.`);
+    notify(`Identidade confirmada! Senha redefinida para @${found.username}.`);
     return { ok: true };
+  };
+
+  // Etapa 2 (Produção Supabase): Só executa após o usuário clicar no link real recebido em seu e-mail
+  const completeSupabaseNewPassword = async (
+    newPassword: string
+  ): Promise<{ ok: boolean; error?: string }> => {
+    if (!newPassword || newPassword.length < 6) {
+      return { ok: false, error: "A nova senha deve ter no mínimo 6 caracteres." };
+    }
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) {
+        return { ok: false, error: error.message };
+      }
+      setIsSupabaseRecoverySession(false);
+      setAuthModalOpen(false);
+      notify("Nova senha salva com segurança!");
+      return { ok: true };
+    }
+    return { ok: false, error: "Sessão de recuperação inválida." };
   };
 
   const switchDemoRole = (mode: "visitor" | "member" | "admin") => {
@@ -944,7 +1018,10 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
         notify,
         registerUser,
         loginUser,
-        resetUserPassword,
+        requestPasswordRecovery,
+        confirmPasswordRecovery,
+        isSupabaseRecoverySession,
+        completeSupabaseNewPassword,
         switchDemoRole,
         logout,
         updateOwnProfile,
