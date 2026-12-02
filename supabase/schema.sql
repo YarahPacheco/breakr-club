@@ -155,9 +155,62 @@ CREATE POLICY "Leitura publica de cliques loja" ON public.store_clicks FOR SELEC
 CREATE POLICY "Admin le mensagens" ON public.contact_messages FOR SELECT USING (public.is_admin());
 
 -- Perfis (LGPD Art. 18 + Admin)
-CREATE POLICY "Usuario cria proprio perfil" ON public.profiles FOR INSERT WITH CHECK (auth.uid() = id);
-CREATE POLICY "Usuario ou admin edita perfil" ON public.profiles FOR UPDATE USING (auth.uid() = id OR public.is_admin());
+CREATE POLICY "Usuario cria proprio perfil" ON public.profiles
+  FOR INSERT WITH CHECK (
+    auth.uid() = id
+    AND (
+      role = 'member'
+      OR lower(email) IN ('breakr2025@gmail.com', 'yarah.pacheco@gmail.com', 'gestao@breakrstore.com.br')
+    )
+  );
+CREATE POLICY "Usuario ou admin edita perfil" ON public.profiles
+  FOR UPDATE USING (auth.uid() = id OR public.is_admin())
+  WITH CHECK (
+    public.is_admin()
+    OR (auth.uid() = id AND role = 'member' AND is_blocked = false)
+  );
 CREATE POLICY "Usuario exclui proprio perfil" ON public.profiles FOR DELETE USING (auth.uid() = id);
+
+-- Gatilho automático para criar perfil em public.profiles no momento do cadastro em auth.users
+CREATE OR REPLACE FUNCTION public.handle_new_auth_user()
+RETURNS TRIGGER AS $$
+DECLARE
+  v_username TEXT;
+  v_role TEXT;
+BEGIN
+  v_username := COALESCE(
+    NULLIF(regexp_replace(lower(COALESCE(NEW.raw_user_meta_data->>'username', '')), '[^a-z0-9._]', '', 'g'), ''),
+    'user_' || substr(replace(NEW.id::text, '-', ''), 1, 8)
+  );
+  v_role := CASE
+    WHEN lower(NEW.email) IN ('breakr2025@gmail.com', 'yarah.pacheco@gmail.com', 'gestao@breakrstore.com.br') THEN 'admin'
+    ELSE 'member'
+  END;
+
+  INSERT INTO public.profiles (id, email, username, avatar_url, bio, social_url, role, marketing_opt_in)
+  VALUES (
+    NEW.id,
+    lower(NEW.email),
+    v_username,
+    COALESCE(
+      NEW.raw_user_meta_data->>'avatar_url',
+      'https://api.dicebear.com/9.x/initials/svg?seed=' || v_username || '&backgroundColor=d2ff00&textColor=0e0e11'
+    ),
+    'Membro Breakr Club',
+    '',
+    v_role,
+    COALESCE((NEW.raw_user_meta_data->>'marketing_opt_in')::boolean, false)
+  )
+  ON CONFLICT (id) DO NOTHING;
+
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+AFTER INSERT ON auth.users
+FOR EACH ROW EXECUTE FUNCTION public.handle_new_auth_user();
 
 -- Ciclos e Hall da Fama (Somente Admin cria/edita)
 CREATE POLICY "Admin gerencia ciclos" ON public.cycles FOR ALL USING (public.is_admin());

@@ -576,30 +576,41 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
       const { data: authData, error: sbErr } = await supabase.auth.signUp({
         email: cleanEmail,
         password: input.password,
+        options: {
+          data: {
+            username: cleanUser,
+            avatar_url: avatarUrl,
+            marketing_opt_in: input.marketingOptIn,
+          },
+        },
       });
       if (sbErr || !authData.user) {
         return { ok: false, error: sbErr?.message || "Erro ao registrar conta." };
       }
 
-      const { error: profErr } = await supabase.from("profiles").insert({
-        id: authData.user.id,
-        email: cleanEmail,
-        username: cleanUser,
-        avatar_url: avatarUrl,
-        bio: "Membro Breakr Club",
-        social_url: "",
-        role: assignedRole,
-        marketing_opt_in: input.marketingOptIn,
-      });
-
-      if (profErr) {
-        return { ok: false, error: "Erro ao salvar perfil. Verifique se o @ está livre." };
+      if (authData.session) {
+        await supabase.from("profiles").upsert(
+          {
+            id: authData.user.id,
+            email: cleanEmail,
+            username: cleanUser,
+            avatar_url: avatarUrl,
+            bio: "Membro Breakr Club",
+            social_url: "",
+            role: assignedRole,
+            marketing_opt_in: input.marketingOptIn,
+          },
+          { onConflict: "id" }
+        );
+        await loadFromSupabase();
+        setCurrentUserId(authData.user.id);
+        setAuthModalOpen(false);
+        notify(`Bem-vindo(a), @${cleanUser}! Conta criada com sucesso.`);
+      } else {
+        await loadFromSupabase();
+        setAuthModalOpen(false);
+        notify(`Quase lá, @${cleanUser}! Confirme o link enviado para ${cleanEmail} para entrar.`);
       }
-
-      await loadFromSupabase();
-      setCurrentUserId(authData.user.id);
-      setAuthModalOpen(false);
-      notify(`Bem-vindo(a), @${cleanUser}! Conta criada com sucesso.`);
       return { ok: true };
     }
 
