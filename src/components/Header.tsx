@@ -130,17 +130,13 @@ export default function Header() {
             </button>
 
             {activeCycle && (
-              <div className="hidden lg:flex items-center gap-2.5 bg-black border-2 border-breakr-lime px-3.5 py-1.5 shadow-[0_0_14px_rgba(210,255,0,0.12)]">
-                <span className="inline-flex items-center gap-1.5 bg-breakr-lime text-black px-2 py-0.5 text-[11px] font-black uppercase tracking-wider">
-                  <span className="w-2 h-2 rounded-full bg-black animate-pulse" />
-                  CICLO #{String(activeCycle.number).padStart(2, "0")}
-                </span>
-                <Clock className="w-4 h-4 text-breakr-lime shrink-0" />
-                <span className="text-[13px] font-black tracking-wide text-white">
-                  {countdown.d}d{" "}
-                  <span className="text-breakr-lime">
-                    {String(countdown.h).padStart(2, "0")}h
-                  </span>{" "}
+              <div className="hidden lg:flex items-center gap-2 text-[12px] font-semibold tracking-wider bg-white/5 border border-white/15 px-3.5 py-1.5 text-white/85">
+                <span className="w-2 h-2 rounded-full bg-breakr-lime animate-pulse" />
+                <span>CICLO #{String(activeCycle.number).padStart(2, "0")}</span>
+                <span className="text-white/30">|</span>
+                <Clock className="w-3.5 h-3.5 text-breakr-lime" />
+                <span>
+                  {countdown.d}d {String(countdown.h).padStart(2, "0")}h{" "}
                   {String(countdown.m).padStart(2, "0")}m
                 </span>
               </div>

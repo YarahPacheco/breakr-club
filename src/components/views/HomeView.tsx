@@ -236,11 +236,11 @@ export default function HomeView() {
                   <h3 className="font-display text-[28px] uppercase leading-none mt-2">
                     NÃO POSTE, QUEBRE
                   </h3>
-                  <div className="mt-2 space-y-0.5 leading-relaxed">
-                    <p className="text-[13px] font-extrabold text-white">
+                  <div className="mt-2 space-y-0.5 leading-relaxed text-white/75">
+                    <p className="text-[13px] font-bold">
                       Galeria de quem vive o espírito Break Rules.
                     </p>
-                    <p className="text-[12px] text-white/75">
+                    <p className="text-[12px] font-normal">
                       Poste sua manobra, esporte radical ou atitude.
                     </p>
                   </div>
@@ -311,11 +311,11 @@ export default function HomeView() {
                   <h3 className="font-display text-[28px] uppercase leading-none mt-2">
                     SUA ARTE NA BREAKR
                   </h3>
-                  <div className="mt-2 space-y-0.5 leading-relaxed">
-                    <p className="text-[13px] font-extrabold text-white">
+                  <div className="mt-2 space-y-0.5 leading-relaxed text-white/75">
+                    <p className="text-[13px] font-bold">
                       Sua arte estampada no próximo lançamento!
                     </p>
-                    <p className="text-[12px] text-white/75">
+                    <p className="text-[12px] font-normal">
                       Envie ilustrações, grafites ou tipografias autorais.
                     </p>
                   </div>
