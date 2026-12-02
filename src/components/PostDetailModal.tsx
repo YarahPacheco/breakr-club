@@ -13,6 +13,7 @@ export default function PostDetailModal() {
     openProfile,
     openContactModal,
     deletePost,
+    shareContent,
     notify,
   } = useBreakr();
 
@@ -143,10 +144,16 @@ export default function PostDetailModal() {
 
             <div className="flex flex-wrap gap-2">
               <button
-                onClick={copyShareLink}
-                className="flex-1 bg-white text-black hover:bg-breakr-lime py-2.5 text-[11px] font-extrabold uppercase tracking-widest flex items-center justify-center gap-1.5 transition"
+                onClick={() =>
+                  shareContent({
+                    title: `Vote em @${selectedPost.username} na Breakr Club!`,
+                    text: `Curta o post de @${selectedPost.username} na comunidade oficial da Breakr:`,
+                    url: shareUrl,
+                  })
+                }
+                className="flex-1 bg-breakr-lime text-black hover:bg-white py-2.5 text-[11px] font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 transition"
               >
-                <Share2 className="w-3.5 h-3.5" /> Compartilhar
+                <Share2 className="w-3.5 h-3.5" /> Compartilhar nos Apps
               </button>
 
               <button

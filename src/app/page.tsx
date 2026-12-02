@@ -7,6 +7,7 @@ import AuthModal from "@/components/AuthModal";
 import CreatePostModal from "@/components/CreatePostModal";
 import PostDetailModal from "@/components/PostDetailModal";
 import ContactModal from "@/components/ContactModal";
+import ShareSheetModal from "@/components/ShareSheetModal";
 import HomeView from "@/components/views/HomeView";
 import UniverseFeedView from "@/components/views/UniverseFeedView";
 import HallOfFameView from "@/components/views/HallOfFameView";
@@ -38,6 +39,7 @@ export default function BreakrClubPage() {
       <CreatePostModal />
       <PostDetailModal />
       <ContactModal />
+      <ShareSheetModal />
 
       {/* Notificação Flutuante */}
       {toast && (

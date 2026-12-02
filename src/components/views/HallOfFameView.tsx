@@ -185,10 +185,10 @@ export default function HallOfFameView() {
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-4">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="bg-amber-400 text-black font-display text-[16px] px-3 py-1 uppercase">
+                    <span className="bg-amber-400 text-black font-sans font-black text-[12px] tracking-wider px-3 py-1 uppercase">
                       CICLO #{String(cycleNum).padStart(2, "0")}
                     </span>
-                    <h2 className="font-display text-[22px] md:text-[28px] uppercase">
+                    <h2 className="font-sans font-black text-[20px] md:text-[24px] uppercase tracking-tight">
                       {group.title}
                     </h2>
                   </div>

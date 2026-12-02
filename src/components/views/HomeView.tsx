@@ -160,50 +160,50 @@ export default function HomeView() {
             )}
           </div>
 
-          {/* Premiações Destacadas em Quadros Individuais (1º, 2º e 3º) */}
+          {/* Premiações Destacadas em Quadros Individuais de Alto Contraste */}
           {activeCycle && (
-            <div className="p-5 bg-[#111115] space-y-3">
+            <div className="p-5 bg-[#121217] space-y-3">
               <div className="flex items-center gap-2">
                 <Award className="w-4 h-4 text-breakr-lime shrink-0" />
-                <p className="text-[12px] font-black uppercase tracking-[0.14em] text-white">
+                <p className="font-sans text-[12px] sm:text-[13px] font-black uppercase tracking-wider text-white">
                   PREMIAÇÕES DA COMPETIÇÃO ATUAL:
                 </p>
               </div>
 
               <div className="space-y-2.5">
-                {/* Quadro 1º Lugar */}
-                <div className="border-2 border-breakr-lime bg-breakr-lime/10 p-3 flex items-center gap-3 shadow-[0_0_16px_rgba(210,255,0,0.12)]">
-                  <div className="bg-breakr-lime text-black px-2.5 py-1.5 text-center shrink-0 min-w-[68px]">
-                    <Crown className="w-3.5 h-3.5 mx-auto mb-0.5" />
-                    <span className="block font-display text-[15px] leading-none uppercase">
+                {/* Quadro 1º Lugar — Fundo Verde-Lima Vibrante */}
+                <div className="bg-breakr-lime text-black border-2 border-black p-3.5 flex items-center gap-3 shadow-[4px_4px_0px_#000]">
+                  <div className="bg-black text-breakr-lime px-3 py-2 text-center shrink-0 min-w-[88px]">
+                    <Crown className="w-4 h-4 mx-auto mb-0.5" />
+                    <span className="block font-sans font-black text-[12px] tracking-wider leading-none uppercase">
                       1º LUGAR
                     </span>
                   </div>
-                  <p className="text-[13px] font-bold text-white leading-snug">
+                  <p className="text-[13px] font-extrabold text-black leading-snug">
                     {activeCycle.prizeFirst}
                   </p>
                 </div>
 
-                {/* Quadro 2º Lugar */}
-                <div className="border-2 border-white/40 bg-white/[0.06] p-3 flex items-center gap-3">
-                  <div className="bg-breakr-concrete text-black px-2.5 py-2 text-center shrink-0 min-w-[68px]">
-                    <span className="block font-display text-[15px] leading-none uppercase">
+                {/* Quadro 2º Lugar — Fundo Claro Off-White */}
+                <div className="bg-breakr-concrete text-black border-2 border-black p-3.5 flex items-center gap-3 shadow-[4px_4px_0px_#000]">
+                  <div className="bg-black text-white px-3 py-2.5 text-center shrink-0 min-w-[88px]">
+                    <span className="block font-sans font-black text-[12px] tracking-wider leading-none uppercase">
                       2º LUGAR
                     </span>
                   </div>
-                  <p className="text-[13px] font-semibold text-white/95 leading-snug">
+                  <p className="text-[13px] font-bold text-black leading-snug">
                     {activeCycle.prizeSecond}
                   </p>
                 </div>
 
-                {/* Quadro 3º Lugar */}
-                <div className="border-2 border-amber-400/55 bg-amber-400/[0.07] p-3 flex items-center gap-3">
-                  <div className="bg-amber-400 text-black px-2.5 py-2 text-center shrink-0 min-w-[68px]">
-                    <span className="block font-display text-[15px] leading-none uppercase">
+                {/* Quadro 3º Lugar — Borda e Selo Dourado/Âmbar Vibrante */}
+                <div className="bg-[#1C1C24] text-white border-2 border-amber-400 p-3.5 flex items-center gap-3 shadow-[4px_4px_0px_#000]">
+                  <div className="bg-amber-400 text-black px-3 py-2.5 text-center shrink-0 min-w-[88px]">
+                    <span className="block font-sans font-black text-[12px] tracking-wider leading-none uppercase">
                       3º LUGAR
                     </span>
                   </div>
-                  <p className="text-[13px] font-semibold text-white/90 leading-snug">
+                  <p className="text-[13px] font-bold text-white leading-snug">
                     {activeCycle.prizeThird}
                   </p>
                 </div>
@@ -236,11 +236,13 @@ export default function HomeView() {
                   <h3 className="font-display text-[28px] uppercase leading-none mt-2">
                     NÃO POSTE, QUEBRE
                   </h3>
-                  <div className="mt-2 space-y-0.5 leading-relaxed">
-                    <p className="text-[13px] font-bold text-white underline decoration-breakr-lime decoration-2 underline-offset-4">
-                      Galeria de quem vive o espírito Break Rules.
+                  <div className="mt-2.5 space-y-1.5 leading-relaxed">
+                    <p>
+                      <span className="bg-breakr-lime text-black px-2 py-0.5 text-[12px] font-extrabold inline-block">
+                        Galeria de quem vive o espírito Break Rules.
+                      </span>
                     </p>
-                    <p className="text-[12px] text-white/75 pt-0.5">
+                    <p className="text-[12px] text-white/85 font-medium">
                       Poste sua manobra, esporte radical ou atitude.
                     </p>
                   </div>
@@ -311,11 +313,13 @@ export default function HomeView() {
                   <h3 className="font-display text-[28px] uppercase leading-none mt-2">
                     SUA ARTE NA BREAKR
                   </h3>
-                  <div className="mt-2 space-y-0.5 leading-relaxed">
-                    <p className="text-[13px] font-bold text-white underline decoration-breakr-red decoration-2 underline-offset-4">
-                      Sua arte estampada no próximo lançamento!
+                  <div className="mt-2.5 space-y-1.5 leading-relaxed">
+                    <p>
+                      <span className="bg-breakr-red text-white px-2 py-0.5 text-[12px] font-extrabold inline-block">
+                        Sua arte estampada no próximo lançamento!
+                      </span>
                     </p>
-                    <p className="text-[12px] text-white/75 pt-0.5">
+                    <p className="text-[12px] text-white/85 font-medium">
                       Envie ilustrações, grafites ou tipografias autorais.
                     </p>
                   </div>

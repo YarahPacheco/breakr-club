@@ -39,8 +39,15 @@ interface NewCycleInput {
 interface RegisterInput {
   email: string;
   username: string;
+  password: string;
   marketingOptIn: boolean;
   termsAccepted: boolean;
+}
+
+export interface SharePayload {
+  title: string;
+  text: string;
+  url: string;
 }
 
 interface BreakrContextValue {
@@ -75,11 +82,15 @@ interface BreakrContextValue {
   openContactModal: (type?: "contact" | "report", targetPostId?: string) => void;
   closeContactModal: () => void;
 
+  sharePayload: SharePayload | null;
+  shareContent: (payload: SharePayload) => Promise<void>;
+  closeShareSheet: () => void;
+
   toast: string | null;
   notify: (msg: string) => void;
 
   registerUser: (input: RegisterInput) => Promise<{ ok: boolean; error?: string }>;
-  loginUser: (identifier: string) => Promise<{ ok: boolean; error?: string }>;
+  loginUser: (identifier: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   switchDemoRole: (mode: "visitor" | "member" | "admin") => void;
   logout: () => void;
   updateOwnProfile: (data: {
@@ -120,7 +131,7 @@ interface BreakrContextValue {
 
 const BreakrContext = createContext<BreakrContextValue | null>(null);
 
-const STORAGE_KEY = "breakr_club_mvp_v2";
+const STORAGE_KEY = "breakr_club_mvp_v3";
 
 export function BreakrProvider({ children }: { children: React.ReactNode }) {
   const [view, setView] = useState<AppView>("home");
@@ -143,6 +154,7 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const [contactInitialType, setContactInitialType] = useState<"contact" | "report">("contact");
   const [contactTargetPostId, setContactTargetPostId] = useState<string | undefined>(undefined);
+  const [sharePayload, setSharePayload] = useState<SharePayload | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const notify = (msg: string) => {
@@ -230,7 +242,7 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     [posts, selectedPostId]
   );
 
-  const openAuthModal = (reason = "Entre ou crie seu @ rápido para interagir na comunidade.") => {
+  const openAuthModal = (reason = "Entre na sua conta ou crie seu @ rápido para interagir.") => {
     setAuthModalReason(reason);
     setAuthModalOpen(true);
   };
@@ -272,6 +284,35 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
 
   const closeContactModal = () => setContactModalOpen(false);
 
+  // Aciona a gaveta nativa de aplicativos no celular (Web Share API) ou abre modal de opções
+  const shareContent = async (payload: SharePayload) => {
+    const isMobileDevice =
+      typeof navigator !== "undefined" &&
+      /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    if (
+      isMobileDevice &&
+      typeof navigator !== "undefined" &&
+      typeof navigator.share === "function"
+    ) {
+      try {
+        await navigator.share({
+          title: payload.title,
+          text: payload.text,
+          url: payload.url,
+        });
+        return;
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") {
+          return;
+        }
+      }
+    }
+    setSharePayload(payload);
+  };
+
+  const closeShareSheet = () => setSharePayload(null);
+
   const registerUser = async (
     input: RegisterInput
   ): Promise<{ ok: boolean; error?: string }> => {
@@ -291,6 +332,12 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
         error: "O @username deve ter entre 3 e 24 caracteres (letras, números, ponto ou _).",
       };
     }
+    if (!input.password || input.password.length < 6) {
+      return {
+        ok: false,
+        error: "Crie uma senha de no mínimo 6 caracteres para proteger sua conta.",
+      };
+    }
     if (!input.termsAccepted) {
       return {
         ok: false,
@@ -308,11 +355,22 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
       };
     }
 
+    if (isSupabaseConfigured && supabase) {
+      const { error: sbErr } = await supabase.auth.signUp({
+        email: cleanEmail,
+        password: input.password,
+      });
+      if (sbErr) {
+        return { ok: false, error: sbErr.message };
+      }
+    }
+
     const nowIso = new Date().toISOString();
     const newProfile: UserProfile = {
       id: `user-${Date.now()}`,
       email: cleanEmail,
       username: cleanUser,
+      password: input.password,
       avatarUrl: `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(
         cleanUser
       )}&backgroundColor=d2ff00&textColor=0e0e11`,
@@ -325,28 +383,25 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
       createdAt: nowIso,
     };
 
-    if (isSupabaseConfigured && supabase) {
-      try {
-        await supabase.auth.signInWithOtp({ email: cleanEmail });
-      } catch {
-        // Fallback local
-      }
-    }
-
     setProfiles((prev) => [newProfile, ...prev]);
     setCurrentUserId(newProfile.id);
     setAuthModalOpen(false);
-    notify(`Bem-vindo(a), @${newProfile.username}! Agora você já pode votar e publicar.`);
+    notify(`Bem-vindo(a), @${newProfile.username}! Conta criada com sucesso.`);
     return { ok: true };
   };
 
   const loginUser = async (
-    identifier: string
+    identifier: string,
+    password: string
   ): Promise<{ ok: boolean; error?: string }> => {
     const clean = identifier.trim().toLowerCase().replace(/^@/, "");
     if (!clean) {
       return { ok: false, error: "Informe seu e-mail ou @username cadastrado." };
     }
+    if (!password) {
+      return { ok: false, error: "Digite sua senha para entrar." };
+    }
+
     const found = profiles.find(
       (p) => p.email.toLowerCase() === clean || p.username.toLowerCase() === clean
     );
@@ -356,6 +411,22 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
         error: "Conta não encontrada. Crie seu @ na aba 'Criar Meu @'!",
       };
     }
+
+    if (isSupabaseConfigured && supabase) {
+      const { error: sbErr } = await supabase.auth.signInWithPassword({
+        email: found.email,
+        password,
+      });
+      if (sbErr) {
+        return { ok: false, error: "E-mail ou senha incorretos." };
+      }
+    } else {
+      const expectedPassword = found.password || "123456";
+      if (password !== expectedPassword) {
+        return { ok: false, error: "Senha incorreta. Tente novamente!" };
+      }
+    }
+
     if (found.isBlocked) {
       return { ok: false, error: "Esta conta foi suspensa pela moderação." };
     }
@@ -803,6 +874,9 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
         contactTargetPostId,
         openContactModal,
         closeContactModal,
+        sharePayload,
+        shareContent,
+        closeShareSheet,
         toast,
         notify,
         registerUser,

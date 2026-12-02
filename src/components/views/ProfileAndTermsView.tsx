@@ -3,11 +3,11 @@
 import React, { useRef, useState } from "react";
 import {
   Clock,
-  Copy,
   Edit3,
   ExternalLink,
   Heart,
   Link2,
+  Share2,
   Shield,
   Trash2,
   Upload,
@@ -25,7 +25,7 @@ export function ProfileView() {
     updateOwnProfile,
     deleteOwnAccount,
     deletePost,
-    notify,
+    shareContent,
     setView,
   } = useBreakr();
 
@@ -178,13 +178,16 @@ export function ProfileView() {
         {/* Compartilhar Perfil e Editar */}
         <div className="space-y-2.5 w-full md:w-auto">
           <button
-            onClick={() => {
-              navigator.clipboard?.writeText(profileShareUrl);
-              notify("Link do perfil copiado para compartilhar!");
-            }}
-            className="w-full bg-breakr-concrete text-black hover:bg-breakr-lime px-4 py-2.5 text-[11px] font-extrabold uppercase tracking-widest flex items-center justify-center gap-1.5 transition"
+            onClick={() =>
+              shareContent({
+                title: `Perfil de @${profile.username} na Breakr Club`,
+                text: `Confira e vote nas publicações de @${profile.username} na comunidade Breakr:`,
+                url: profileShareUrl,
+              })
+            }
+            className="w-full bg-breakr-concrete text-black hover:bg-breakr-lime px-4 py-2.5 text-[11px] font-extrabold uppercase tracking-wider flex items-center justify-center gap-1.5 transition"
           >
-            <Copy className="w-3.5 h-3.5" /> Copiar Link do Perfil
+            <Share2 className="w-3.5 h-3.5" /> Compartilhar Perfil
           </button>
 
           {isOwner && !editing && (

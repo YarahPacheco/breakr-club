@@ -14,6 +14,7 @@ export interface UserProfile {
   id: string;
   email: string;
   username: string;
+  password?: string;
   avatarUrl: string;
   bio: string;
   socialUrl: string;

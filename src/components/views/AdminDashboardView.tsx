@@ -10,6 +10,7 @@ import {
   ExternalLink,
   Inbox,
   Lock,
+  Maximize2,
   Play,
   Search,
   ShieldAlert,
@@ -18,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { useBreakr } from "@/context/BreakrContext";
+import { Post } from "@/types/database";
 
 type AdminTab = "moderation" | "cycles" | "users" | "inbox";
 
@@ -46,6 +48,7 @@ export default function AdminDashboardView() {
   const [tab, setTab] = useState<AdminTab>("moderation");
   const [userSearch, setUserSearch] = useState("");
   const [cnpjInput, setCnpjInput] = useState(companyCnpj);
+  const [expandedPost, setExpandedPost] = useState<Post | null>(null);
 
   const [newTitle, setNewTitle] = useState("");
   const [newDays, setNewDays] = useState(15);
@@ -76,7 +79,6 @@ export default function AdminDashboardView() {
       .reduce((sum, p) => sum + p.likes, 0);
   }, [approvedPosts, activeCycle]);
 
-  // Todas as artes vencedoras (1º, 2º e 3º de qualquer ciclo encerrado, sem limite de quantidade!)
   const winningArtworks = useMemo(
     () => hallOfFame.filter((h) => h.universe === "arte"),
     [hallOfFame]
@@ -117,7 +119,7 @@ export default function AdminDashboardView() {
     return (
       <div className="pt-12 max-w-[540px] mx-auto text-center bg-breakr-card border-2 border-white/15 p-8 space-y-4">
         <ShieldAlert className="w-10 h-10 text-breakr-red mx-auto" />
-        <h1 className="font-display text-[26px] uppercase">
+        <h1 className="font-sans font-black text-[24px] uppercase tracking-tight">
           ÁREA RESTRITA AO GESTOR BREAKR
         </h1>
         <p className="text-[13px] text-white/75">
@@ -162,22 +164,22 @@ export default function AdminDashboardView() {
         <span className="inline-block bg-breakr-red text-white px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.2em]">
           PAINEL DO GESTOR BREAKR
         </span>
-        <h1 className="font-display text-[30px] md:text-[42px] uppercase leading-tight mt-2">
+        <h1 className="font-display text-[36px] md:text-[48px] uppercase leading-[0.92] mt-2">
           GESTÃO SIMPLIFICADA & MÉTRICAS
         </h1>
-        <p className="text-[13px] text-white/70 mt-1">
-          Aprove publicações antes de irem para o ar, gerencie ciclos, copie o
-          e-mail dos vencedores e acompanhe os cliques enviados para a loja.
+        <p className="text-[13px] text-white/75 mt-1.5">
+          Amplie e aprove publicações antes de irem para o ar, gerencie ciclos,
+          copie o e-mail dos vencedores e acompanhe os cliques enviados para a loja.
         </p>
       </div>
 
-      {/* MÉTRICAS DO MVP — Títulos em alto destaque */}
+      {/* MÉTRICAS DO MVP — Títulos em alto destaque com fonte nítida */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-breakr-concrete text-black border-2 border-black p-5 shadow-[4px_4px_0px_#D2FF00]">
-          <span className="inline-block bg-black text-white px-2.5 py-1 text-[11px] font-black uppercase tracking-wider">
+          <span className="inline-block bg-black text-white px-2.5 py-1 font-sans text-[11px] font-black uppercase tracking-wider">
             MEMBROS CADASTRADOS
           </span>
-          <span className="font-display text-[40px] leading-none mt-3 block text-black">
+          <span className="font-sans font-black text-[36px] leading-none mt-3 block text-black">
             {profiles.length}
           </span>
           <span className="text-[12px] font-bold text-black/80 mt-1.5 block">
@@ -186,10 +188,10 @@ export default function AdminDashboardView() {
         </div>
 
         <div className="bg-breakr-card border-2 border-breakr-lime p-5">
-          <span className="inline-block bg-breakr-lime text-black px-2.5 py-1 text-[11px] font-black uppercase tracking-wider">
+          <span className="inline-block bg-breakr-lime text-black px-2.5 py-1 font-sans text-[11px] font-black uppercase tracking-wider">
             POSTS AGUARDANDO APROVAÇÃO
           </span>
-          <span className="font-display text-[40px] leading-none text-breakr-lime mt-3 block">
+          <span className="font-sans font-black text-[36px] leading-none text-breakr-lime mt-3 block">
             {pendingPosts.length}
           </span>
           <span className="text-[12px] font-semibold text-white/80 mt-1.5 block">
@@ -198,10 +200,10 @@ export default function AdminDashboardView() {
         </div>
 
         <div className="bg-breakr-card border-2 border-white/35 p-5">
-          <span className="inline-block bg-white text-black px-2.5 py-1 text-[11px] font-black uppercase tracking-wider">
+          <span className="inline-block bg-white text-black px-2.5 py-1 font-sans text-[11px] font-black uppercase tracking-wider">
             VOTOS NO CICLO ATUAL
           </span>
-          <span className="font-display text-[40px] leading-none text-white mt-3 block">
+          <span className="font-sans font-black text-[36px] leading-none text-white mt-3 block">
             {totalVotesInCycle}
           </span>
           <span className="text-[12px] font-semibold text-white/80 mt-1.5 block">
@@ -210,10 +212,10 @@ export default function AdminDashboardView() {
         </div>
 
         <div className="bg-breakr-lime text-black border-2 border-black p-5 shadow-[4px_4px_0px_#FFF]">
-          <span className="inline-block bg-black text-breakr-lime px-2.5 py-1 text-[11px] font-black uppercase tracking-wider">
+          <span className="inline-block bg-black text-breakr-lime px-2.5 py-1 font-sans text-[11px] font-black uppercase tracking-wider">
             CLIQUES PARA A LOJA (NUVEMSHOP)
           </span>
-          <span className="font-display text-[40px] leading-none mt-3 block text-black">
+          <span className="font-sans font-black text-[36px] leading-none mt-3 block text-black">
             {storeClicks.length}
           </span>
           <span className="text-[12px] font-extrabold inline-flex items-center gap-1 mt-1.5">
@@ -229,7 +231,7 @@ export default function AdminDashboardView() {
           className={`px-4 py-2.5 text-[12px] font-extrabold uppercase tracking-wider flex items-center gap-2 transition ${
             tab === "moderation"
               ? "bg-breakr-lime text-black"
-              : "bg-breakr-card border border-white/15 text-white/75 hover:text-white"
+              : "bg-breakr-card border border-white/15 text-white/80 hover:text-white"
           }`}
         >
           <CheckCircle2 className="w-4 h-4" />
@@ -241,7 +243,7 @@ export default function AdminDashboardView() {
           className={`px-4 py-2.5 text-[12px] font-extrabold uppercase tracking-wider flex items-center gap-2 transition ${
             tab === "cycles"
               ? "bg-breakr-lime text-black"
-              : "bg-breakr-card border border-white/15 text-white/75 hover:text-white"
+              : "bg-breakr-card border border-white/15 text-white/80 hover:text-white"
           }`}
         >
           <BarChart3 className="w-4 h-4" />
@@ -253,7 +255,7 @@ export default function AdminDashboardView() {
           className={`px-4 py-2.5 text-[12px] font-extrabold uppercase tracking-wider flex items-center gap-2 transition ${
             tab === "users"
               ? "bg-breakr-lime text-black"
-              : "bg-breakr-card border border-white/15 text-white/75 hover:text-white"
+              : "bg-breakr-card border border-white/15 text-white/80 hover:text-white"
           }`}
         >
           <Users className="w-4 h-4" />
@@ -265,7 +267,7 @@ export default function AdminDashboardView() {
           className={`px-4 py-2.5 text-[12px] font-extrabold uppercase tracking-wider flex items-center gap-2 transition ${
             tab === "inbox"
               ? "bg-breakr-lime text-black"
-              : "bg-breakr-card border border-white/15 text-white/75 hover:text-white"
+              : "bg-breakr-card border border-white/15 text-white/80 hover:text-white"
           }`}
         >
           <Inbox className="w-4 h-4" />
@@ -275,11 +277,11 @@ export default function AdminDashboardView() {
         </button>
       </div>
 
-      {/* ABA 1: MODERAÇÃO DE POSTS */}
+      {/* ABA 1: MODERAÇÃO DE POSTS COM BOTÃO DE AMPLIAR IMAGEM */}
       {tab === "moderation" && (
         <div className="grid lg:grid-cols-2 gap-6">
           <div className="bg-breakr-card border border-white/15 p-5 space-y-4">
-            <h2 className="font-display text-[20px] uppercase">
+            <h2 className="font-sans font-black text-[18px] uppercase tracking-tight">
               AGUARDANDO SUA APROVAÇÃO ({pendingPosts.length})
             </h2>
             {pendingPosts.length === 0 ? (
@@ -291,27 +293,45 @@ export default function AdminDashboardView() {
                 {pendingPosts.map((p) => (
                   <div
                     key={p.id}
-                    className="bg-black border border-white/15 p-4 space-y-3"
+                    className="bg-black border border-white/20 p-4 space-y-3"
                   >
-                    <div className="flex gap-4">
-                      <img
-                        src={p.imageUrl}
-                        alt={p.caption}
-                        className="w-28 h-28 object-cover border border-white/15 shrink-0"
-                      />
-                      <div className="space-y-1 min-w-0">
-                        <span className="inline-block bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                    <div className="flex flex-col sm:flex-row gap-4">
+                      {/* Miniatura Clicável para Ampliar */}
+                      <button
+                        type="button"
+                        onClick={() => setExpandedPost(p)}
+                        className="relative w-full sm:w-36 h-44 sm:h-36 overflow-hidden border border-white/20 shrink-0 group bg-[#111]"
+                        title="Clique para ver a imagem em tamanho grande"
+                      >
+                        <img
+                          src={p.imageUrl}
+                          alt={p.caption}
+                          className="w-full h-full object-cover group-hover:scale-105 transition"
+                        />
+                        <span className="absolute bottom-1.5 inset-x-1.5 bg-black/85 border border-white/25 text-breakr-lime py-1 px-2 text-[10px] font-extrabold uppercase tracking-wider flex items-center justify-center gap-1">
+                          <Maximize2 className="w-3 h-3" /> Ampliar Foto
+                        </span>
+                      </button>
+
+                      <div className="space-y-1.5 min-w-0 flex-1">
+                        <span
+                          className={`inline-block px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
+                            p.universe === "quebre"
+                              ? "bg-breakr-lime text-black"
+                              : "bg-breakr-red text-white"
+                          }`}
+                        >
                           {p.universe === "quebre"
                             ? "01. Não Poste, Quebre"
                             : "02. Sua Arte na Breakr"}
                         </span>
-                        <div className="font-extrabold text-[14px]">
+                        <div className="font-extrabold text-[15px]">
                           @{p.username}{" "}
-                          <span className="text-white/45 font-normal text-[11px]">
+                          <span className="text-white/50 font-normal text-[11px]">
                             • {p.createdAt}
                           </span>
                         </div>
-                        <p className="text-[12px] text-white/80">
+                        <p className="text-[13px] text-white/85 leading-snug">
                           {p.caption || "Sem legenda."}
                         </p>
                       </div>
@@ -338,38 +358,55 @@ export default function AdminDashboardView() {
           </div>
 
           <div className="bg-breakr-card border border-white/15 p-5 space-y-4">
-            <h2 className="font-display text-[20px] uppercase">
+            <h2 className="font-sans font-black text-[18px] uppercase tracking-tight">
               PUBLICAÇÕES NO AR ({approvedPosts.length})
             </h2>
             <div className="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
               {approvedPosts.map((p) => (
                 <div
                   key={p.id}
-                  className="bg-black border border-white/10 p-2.5 flex items-center justify-between gap-3"
+                  className="bg-black border border-white/15 p-2.5 flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <img
-                      src={p.imageUrl}
-                      alt={p.username}
-                      className="w-12 h-12 object-cover shrink-0"
-                    />
+                    <button
+                      type="button"
+                      onClick={() => setExpandedPost(p)}
+                      className="relative w-14 h-14 overflow-hidden shrink-0 border border-white/20 group"
+                      title="Ampliar imagem"
+                    >
+                      <img
+                        src={p.imageUrl}
+                        alt={p.username}
+                        className="w-full h-full object-cover group-hover:scale-105 transition"
+                      />
+                    </button>
                     <div className="truncate">
                       <div className="text-[13px] font-bold truncate">
                         @{p.username}
                       </div>
-                      <div className="text-[11px] text-white/55">
+                      <div className="text-[11px] text-white/60">
                         {p.likes} votos •{" "}
                         {p.universe === "quebre" ? "Quebre" : "Arte"}
                       </div>
                     </div>
                   </div>
 
-                  <button
-                    onClick={() => deletePost(p.id)}
-                    className="px-3 py-2 border border-white/15 hover:border-breakr-red hover:text-breakr-red text-[11px] font-bold uppercase flex items-center gap-1 shrink-0 transition"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" /> Excluir
-                  </button>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setExpandedPost(p)}
+                      className="px-2.5 py-2 border border-white/20 hover:border-breakr-lime text-[11px] font-bold uppercase flex items-center gap-1 transition"
+                      title="Ver maior"
+                    >
+                      <Maximize2 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => deletePost(p.id)}
+                      className="px-3 py-2 border border-white/15 hover:border-breakr-red hover:text-breakr-red text-[11px] font-bold uppercase flex items-center gap-1 transition"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" /> Excluir
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -377,11 +414,11 @@ export default function AdminDashboardView() {
         </div>
       )}
 
-      {/* ABA 2: GESTÃO DE CICLOS E ARTES VENCEDORAS (SEM LIMITE DE LINKS) */}
+      {/* ABA 2: GESTÃO DE CICLOS E ARTES VENCEDORAS */}
       {tab === "cycles" && (
         <div className="grid lg:grid-cols-2 gap-6">
           <div className="bg-breakr-concrete text-black border-2 border-black p-6 space-y-5 self-start">
-            <h2 className="font-display text-[22px] uppercase leading-tight">
+            <h2 className="font-sans font-black text-[19px] uppercase tracking-tight">
               CICLO EM ANDAMENTO & TOP 3 ATUAL
             </h2>
 
@@ -400,7 +437,7 @@ export default function AdminDashboardView() {
                 </div>
 
                 <div>
-                  <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-black/70 mb-2">
+                  <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-black/75 mb-2">
                     LÍDERES DO MOMENTO (COPIE O E-MAIL PARA ENVIAR O CUPOM):
                   </h3>
                   <div className="space-y-2">
@@ -451,7 +488,7 @@ export default function AdminDashboardView() {
               onSubmit={handleStartCycle}
               className="bg-breakr-card border border-white/15 p-6 space-y-4"
             >
-              <h2 className="font-display text-[20px] uppercase leading-tight">
+              <h2 className="font-sans font-black text-[18px] uppercase tracking-tight">
                 INICIAR NOVO CICLO DE COMPETIÇÃO
               </h2>
 
@@ -485,7 +522,7 @@ export default function AdminDashboardView() {
 
               <div className="space-y-2.5">
                 <div>
-                  <label className="block text-[10px] font-extrabold uppercase tracking-wider text-breakr-lime mb-1">
+                  <label className="block text-[11px] font-extrabold uppercase tracking-wider text-breakr-lime mb-1">
                     BENEFÍCIO 1º LUGAR
                   </label>
                   <input
@@ -496,7 +533,7 @@ export default function AdminDashboardView() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-extrabold uppercase tracking-wider text-white/75 mb-1">
+                  <label className="block text-[11px] font-extrabold uppercase tracking-wider text-white/80 mb-1">
                     BENEFÍCIO 2º LUGAR
                   </label>
                   <input
@@ -507,7 +544,7 @@ export default function AdminDashboardView() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-extrabold uppercase tracking-wider text-white/75 mb-1">
+                  <label className="block text-[11px] font-extrabold uppercase tracking-wider text-white/80 mb-1">
                     BENEFÍCIO 3º LUGAR
                   </label>
                   <input
@@ -527,15 +564,14 @@ export default function AdminDashboardView() {
               </button>
             </form>
 
-            {/* Todas as Artes Vencedoras da Aba 2 de todos os ciclos (1º, 2º, 3º — sem limite!) */}
+            {/* Todas as Artes Vencedoras da Aba 2 de todos os ciclos */}
             <div className="bg-breakr-card border border-white/15 p-5 space-y-3">
-              <h3 className="font-display text-[18px] uppercase">
+              <h3 className="font-sans font-black text-[17px] uppercase tracking-tight">
                 VINCULAR CAMISETAS PRODUZIDAS (ARTES DO HALL DA FAMA)
               </h3>
-              <p className="text-[12px] text-white/70">
-                Você pode vincular o link da Nuvemshop em quantas artes quiser de
-                qualquer ciclo (inclusive 2º ou 3º lugar caso a marca estampe mais
-                de uma arte!):
+              <p className="text-[12px] text-white/75">
+                Vincule o link da Nuvemshop em quantas artes quiser de qualquer
+                ciclo (inclusive 2º ou 3º lugar caso a marca estampe mais de uma!):
               </p>
 
               {winningArtworks.length === 0 ? (
@@ -554,7 +590,7 @@ export default function AdminDashboardView() {
                           Ciclo #{String(h.cycleNumber).padStart(2, "0")} •{" "}
                           {h.rank}º Lugar — @{h.username}
                         </span>
-                        <span className="text-[11px] text-white/50">
+                        <span className="text-[11px] text-white/55">
                           {h.userEmail}
                         </span>
                       </div>
@@ -594,7 +630,7 @@ export default function AdminDashboardView() {
       {tab === "users" && (
         <div className="bg-breakr-card border border-white/15 p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h2 className="font-display text-[20px] uppercase">
+            <h2 className="font-sans font-black text-[18px] uppercase tracking-tight">
               TODOS OS PERFIS CADASTRADOS ({profiles.length})
             </h2>
             <div className="relative w-full sm:w-[300px]">
@@ -674,7 +710,7 @@ export default function AdminDashboardView() {
       {tab === "inbox" && (
         <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-6">
           <div className="bg-breakr-card border border-white/15 p-5 space-y-4">
-            <h2 className="font-display text-[20px] uppercase">
+            <h2 className="font-sans font-black text-[18px] uppercase tracking-tight">
               MENSAGENS DO FALE CONOSCO & DENÚNCIAS
             </h2>
             {messages.length === 0 ? (
@@ -728,7 +764,7 @@ export default function AdminDashboardView() {
           </div>
 
           <div className="bg-breakr-concrete text-black border-2 border-black p-6 self-start space-y-4">
-            <h2 className="font-display text-[20px] uppercase leading-tight">
+            <h2 className="font-sans font-black text-[18px] uppercase tracking-tight">
               DADOS INSTITUCIONAIS (RODAPÉ)
             </h2>
             <p className="text-[12px] text-black/75">
@@ -752,6 +788,89 @@ export default function AdminDashboardView() {
             >
               SALVAR NO SITE
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL DE INSPEÇÃO DE IMAGEM EXPANDIDA PARA O GESTOR */}
+      {expandedPost && (
+        <div
+          className="fixed inset-0 z-[70] bg-black/90 backdrop-blur-sm grid place-items-center p-4 overflow-y-auto"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="relative w-full max-w-[860px] bg-breakr-card border-2 border-white/25 text-white overflow-hidden">
+            <div className="p-4 border-b border-white/15 flex items-center justify-between gap-3 bg-black">
+              <div>
+                <span
+                  className={`inline-block px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider mr-2 ${
+                    expandedPost.universe === "quebre"
+                      ? "bg-breakr-lime text-black"
+                      : "bg-breakr-red text-white"
+                  }`}
+                >
+                  {expandedPost.universe === "quebre"
+                    ? "01. Não Poste, Quebre"
+                    : "02. Sua Arte na Breakr"}
+                </span>
+                <strong className="text-[14px]">@{expandedPost.username}</strong>
+              </div>
+              <button
+                type="button"
+                onClick={() => setExpandedPost(null)}
+                className="w-9 h-9 grid place-items-center border border-white/25 hover:bg-white hover:text-black transition"
+                aria-label="Fechar imagem ampliada"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="bg-black grid place-items-center p-2 max-h-[72vh] overflow-auto">
+              <img
+                src={expandedPost.imageUrl}
+                alt={expandedPost.caption || expandedPost.username}
+                className="max-h-[68vh] w-auto object-contain"
+              />
+            </div>
+
+            <div className="p-4 bg-[#121217] border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <p className="text-[13px] text-white/85">
+                {expandedPost.caption || "Publicação sem legenda."}
+              </p>
+
+              {expandedPost.status === "pending" ? (
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      moderatePost(expandedPost.id, "approved");
+                      setExpandedPost(null);
+                    }}
+                    className="bg-breakr-lime text-black hover:bg-white px-5 py-2.5 text-[12px] font-extrabold uppercase tracking-wider flex items-center gap-1.5 transition"
+                  >
+                    <Check className="w-4 h-4" /> Aprovar Post
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      moderatePost(expandedPost.id, "rejected");
+                      setExpandedPost(null);
+                    }}
+                    className="border border-breakr-red text-breakr-red hover:bg-breakr-red hover:text-white px-4 py-2.5 text-[12px] font-extrabold uppercase tracking-wider flex items-center gap-1.5 transition"
+                  >
+                    <X className="w-4 h-4" /> Reprovar
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setExpandedPost(null)}
+                  className="bg-white text-black px-5 py-2 text-[12px] font-extrabold uppercase shrink-0"
+                >
+                  Fechar
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}

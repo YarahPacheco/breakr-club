@@ -27,7 +27,7 @@ export default function UniverseFeedView({ universe }: { universe: Universe }) {
     openCreateModal,
     openProfile,
     setSelectedPostId,
-    notify,
+    shareContent,
   } = useBreakr();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -106,22 +106,26 @@ export default function UniverseFeedView({ universe }: { universe: Universe }) {
             )}
           </h1>
 
-          <div className="mt-3 max-w-[60ch] space-y-1">
+          <div className="mt-3 max-w-[60ch] space-y-2">
             {isQuebre ? (
               <>
-                <p className="text-[15px] md:text-[18px] font-extrabold text-white underline decoration-breakr-lime decoration-2 underline-offset-4">
-                  Galeria de quem vive o espírito Break Rules.
+                <p>
+                  <span className="bg-breakr-lime text-black px-2.5 py-1 text-[14px] md:text-[16px] font-extrabold inline-block">
+                    Galeria de quem vive o espírito Break Rules.
+                  </span>
                 </p>
-                <p className="text-[13px] md:text-[15px] text-white/80 pt-0.5">
+                <p className="text-[14px] md:text-[15px] text-white/90 font-medium">
                   Poste sua manobra, esporte radical ou atitude.
                 </p>
               </>
             ) : (
               <>
-                <p className="text-[15px] md:text-[18px] font-extrabold text-white underline decoration-breakr-red decoration-2 underline-offset-4">
-                  Sua arte estampada no próximo lançamento!
+                <p>
+                  <span className="bg-breakr-red text-white px-2.5 py-1 text-[14px] md:text-[16px] font-extrabold inline-block">
+                    Sua arte estampada no próximo lançamento!
+                  </span>
                 </p>
-                <p className="text-[13px] md:text-[15px] text-white/80 pt-0.5">
+                <p className="text-[14px] md:text-[15px] text-white/90 font-medium">
                   Envie ilustrações, grafites ou tipografias autorais.
                 </p>
               </>
@@ -129,18 +133,38 @@ export default function UniverseFeedView({ universe }: { universe: Universe }) {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-3">
           {activeCycle && (
-            <div className="bg-breakr-card border border-white/20 px-3.5 py-2.5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-white/90">
+            <div
+              className={`bg-black border-2 px-3.5 py-2 flex items-center gap-2 ${
+                isQuebre ? "border-breakr-lime" : "border-breakr-red"
+              }`}
+            >
               <Clock
-                className={`w-4 h-4 ${
+                className={`w-4 h-4 shrink-0 ${
                   isQuebre ? "text-breakr-lime" : "text-breakr-red"
                 }`}
               />
-              <span>
-                Restam {countdown.d}d {String(countdown.h).padStart(2, "0")}h{" "}
-                {String(countdown.m).padStart(2, "0")}m
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-white/80">
+                RESTAM:
               </span>
+              <div className="flex items-center gap-1">
+                <span
+                  className={`px-2 py-0.5 text-[13px] sm:text-[14px] font-black ${
+                    isQuebre
+                      ? "bg-breakr-lime text-black"
+                      : "bg-breakr-red text-white"
+                  }`}
+                >
+                  {countdown.d}d
+                </span>
+                <span className="bg-white/15 text-white px-2 py-0.5 text-[13px] sm:text-[14px] font-black">
+                  {String(countdown.h).padStart(2, "0")}h
+                </span>
+                <span className="bg-white/15 text-white px-2 py-0.5 text-[13px] sm:text-[14px] font-black">
+                  {String(countdown.m).padStart(2, "0")}m
+                </span>
+              </div>
             </div>
           )}
 
@@ -383,11 +407,14 @@ export default function UniverseFeedView({ universe }: { universe: Universe }) {
                         <button
                           onClick={() => {
                             const url = `${window.location.origin}${window.location.pathname}?post=${post.id}`;
-                            navigator.clipboard?.writeText(url);
-                            notify(`Link de @${post.username} copiado!`);
+                            shareContent({
+                              title: `Vote em @${post.username} na Breakr Club!`,
+                              text: `Curta o post de @${post.username} na comunidade oficial da Breakr:`,
+                              url,
+                            });
                           }}
-                          className="w-8 h-8 grid place-items-center border border-white/15 text-white/65 hover:text-white hover:border-white/40 transition"
-                          title="Copiar link direto para compartilhar"
+                          className="w-8 h-8 grid place-items-center border border-white/20 text-white/75 hover:text-black hover:bg-breakr-lime hover:border-breakr-lime transition"
+                          title="Compartilhar nos aplicativos"
                         >
                           <Share2 className="w-3.5 h-3.5" />
                         </button>
