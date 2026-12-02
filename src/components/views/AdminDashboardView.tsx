@@ -171,53 +171,53 @@ export default function AdminDashboardView() {
         </p>
       </div>
 
-      {/* MÉTRICAS DO MVP */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-breakr-concrete text-black border-2 border-black p-4">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-black/65 block">
+      {/* MÉTRICAS DO MVP — Títulos em alto destaque */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-breakr-concrete text-black border-2 border-black p-5 shadow-[4px_4px_0px_#D2FF00]">
+          <span className="inline-block bg-black text-white px-2.5 py-1 text-[11px] font-black uppercase tracking-wider">
             MEMBROS CADASTRADOS
           </span>
-          <span className="font-display text-[32px] leading-none mt-1.5 block">
+          <span className="font-display text-[40px] leading-none mt-3 block text-black">
             {profiles.length}
           </span>
-          <span className="text-[11px] font-semibold text-black/75 mt-1 block">
+          <span className="text-[12px] font-bold text-black/80 mt-1.5 block">
             {profiles.filter((p) => p.marketingOptIn).length} aceitam cupons por e-mail
           </span>
         </div>
 
-        <div className="bg-breakr-card border-2 border-white/15 p-4">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-white/60 block">
+        <div className="bg-breakr-card border-2 border-breakr-lime p-5">
+          <span className="inline-block bg-breakr-lime text-black px-2.5 py-1 text-[11px] font-black uppercase tracking-wider">
             POSTS AGUARDANDO APROVAÇÃO
           </span>
-          <span className="font-display text-[32px] leading-none text-breakr-lime mt-1.5 block">
+          <span className="font-display text-[40px] leading-none text-breakr-lime mt-3 block">
             {pendingPosts.length}
           </span>
-          <span className="text-[11px] text-white/65 mt-1 block">
+          <span className="text-[12px] font-semibold text-white/80 mt-1.5 block">
             {approvedPosts.length} posts ativos no ar
           </span>
         </div>
 
-        <div className="bg-breakr-card border-2 border-white/15 p-4">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-white/60 block">
+        <div className="bg-breakr-card border-2 border-white/35 p-5">
+          <span className="inline-block bg-white text-black px-2.5 py-1 text-[11px] font-black uppercase tracking-wider">
             VOTOS NO CICLO ATUAL
           </span>
-          <span className="font-display text-[32px] leading-none mt-1.5 block">
+          <span className="font-display text-[40px] leading-none text-white mt-3 block">
             {totalVotesInCycle}
           </span>
-          <span className="text-[11px] text-white/65 mt-1 block">
+          <span className="text-[12px] font-semibold text-white/80 mt-1.5 block">
             Engajamento orgânico real
           </span>
         </div>
 
-        <div className="bg-breakr-lime text-black border-2 border-black p-4">
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-black/80 block">
+        <div className="bg-breakr-lime text-black border-2 border-black p-5 shadow-[4px_4px_0px_#FFF]">
+          <span className="inline-block bg-black text-breakr-lime px-2.5 py-1 text-[11px] font-black uppercase tracking-wider">
             CLIQUES PARA A LOJA (NUVEMSHOP)
           </span>
-          <span className="font-display text-[32px] leading-none mt-1.5 block">
+          <span className="font-display text-[40px] leading-none mt-3 block text-black">
             {storeClicks.length}
           </span>
-          <span className="text-[11px] font-bold inline-flex items-center gap-1 mt-1">
-            <ExternalLink className="w-3 h-3" /> Tráfego direto c/ UTM
+          <span className="text-[12px] font-extrabold inline-flex items-center gap-1 mt-1.5">
+            <ExternalLink className="w-3.5 h-3.5" /> Tráfego direto c/ UTM
           </span>
         </div>
       </div>

@@ -160,39 +160,53 @@ export default function HomeView() {
             )}
           </div>
 
-          {/* Premiações Simplificadas e Destacadas */}
+          {/* Premiações Destacadas em Quadros Individuais (1º, 2º e 3º) */}
           {activeCycle && (
-            <div className="p-5 bg-[#111115]">
-              <div className="border border-dashed border-white/25 bg-black/60 p-4 space-y-2.5">
-                <p className="text-[11px] font-extrabold uppercase tracking-[0.16em] text-breakr-lime">
-                  OS MAIS VOTADOS DO CICLO PODEM LEVAR:
+            <div className="p-5 bg-[#111115] space-y-3">
+              <div className="flex items-center gap-2">
+                <Award className="w-4 h-4 text-breakr-lime shrink-0" />
+                <p className="text-[12px] font-black uppercase tracking-[0.14em] text-white">
+                  PREMIAÇÕES DA COMPETIÇÃO ATUAL:
                 </p>
-                <ul className="space-y-2 text-[13px] leading-snug">
-                  <li className="flex items-start gap-2.5">
-                    <span className="bg-breakr-lime text-black font-black px-1.5 py-0.5 text-[11px] shrink-0">
-                      1º
+              </div>
+
+              <div className="space-y-2.5">
+                {/* Quadro 1º Lugar */}
+                <div className="border-2 border-breakr-lime bg-breakr-lime/10 p-3 flex items-center gap-3 shadow-[0_0_16px_rgba(210,255,0,0.12)]">
+                  <div className="bg-breakr-lime text-black px-2.5 py-1.5 text-center shrink-0 min-w-[68px]">
+                    <Crown className="w-3.5 h-3.5 mx-auto mb-0.5" />
+                    <span className="block font-display text-[15px] leading-none uppercase">
+                      1º LUGAR
                     </span>
-                    <span className="text-white font-semibold">
-                      {activeCycle.prizeFirst}
+                  </div>
+                  <p className="text-[13px] font-bold text-white leading-snug">
+                    {activeCycle.prizeFirst}
+                  </p>
+                </div>
+
+                {/* Quadro 2º Lugar */}
+                <div className="border-2 border-white/40 bg-white/[0.06] p-3 flex items-center gap-3">
+                  <div className="bg-breakr-concrete text-black px-2.5 py-2 text-center shrink-0 min-w-[68px]">
+                    <span className="block font-display text-[15px] leading-none uppercase">
+                      2º LUGAR
                     </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="bg-white/20 text-white font-black px-1.5 py-0.5 text-[11px] shrink-0">
-                      2º
+                  </div>
+                  <p className="text-[13px] font-semibold text-white/95 leading-snug">
+                    {activeCycle.prizeSecond}
+                  </p>
+                </div>
+
+                {/* Quadro 3º Lugar */}
+                <div className="border-2 border-amber-400/55 bg-amber-400/[0.07] p-3 flex items-center gap-3">
+                  <div className="bg-amber-400 text-black px-2.5 py-2 text-center shrink-0 min-w-[68px]">
+                    <span className="block font-display text-[15px] leading-none uppercase">
+                      3º LUGAR
                     </span>
-                    <span className="text-white/85">
-                      {activeCycle.prizeSecond}
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <span className="bg-white/10 text-white/80 font-black px-1.5 py-0.5 text-[11px] shrink-0">
-                      3º
-                    </span>
-                    <span className="text-white/75">
-                      {activeCycle.prizeThird}
-                    </span>
-                  </li>
-                </ul>
+                  </div>
+                  <p className="text-[13px] font-semibold text-white/90 leading-snug">
+                    {activeCycle.prizeThird}
+                  </p>
+                </div>
               </div>
             </div>
           )}
@@ -222,11 +236,14 @@ export default function HomeView() {
                   <h3 className="font-display text-[28px] uppercase leading-none mt-2">
                     NÃO POSTE, QUEBRE
                   </h3>
-                  <p className="text-[12px] text-white/80 mt-1.5 leading-relaxed">
-                    Galeria de quem vive o espírito Break Rules.
-                    <br />
-                    Poste sua manobra, esporte radical ou atitude.
-                  </p>
+                  <div className="mt-2 space-y-0.5 leading-relaxed">
+                    <p className="text-[13px] font-bold text-white underline decoration-breakr-lime decoration-2 underline-offset-4">
+                      Galeria de quem vive o espírito Break Rules.
+                    </p>
+                    <p className="text-[12px] text-white/75 pt-0.5">
+                      Poste sua manobra, esporte radical ou atitude.
+                    </p>
+                  </div>
                 </div>
                 <button
                   onClick={() => setView("quebre")}
@@ -294,11 +311,14 @@ export default function HomeView() {
                   <h3 className="font-display text-[28px] uppercase leading-none mt-2">
                     SUA ARTE NA BREAKR
                   </h3>
-                  <p className="text-[12px] text-white/80 mt-1.5 leading-relaxed">
-                    Sua arte estampada no próximo lançamento!
-                    <br />
-                    Envie ilustrações, grafites ou tipografias autorais.
-                  </p>
+                  <div className="mt-2 space-y-0.5 leading-relaxed">
+                    <p className="text-[13px] font-bold text-white underline decoration-breakr-red decoration-2 underline-offset-4">
+                      Sua arte estampada no próximo lançamento!
+                    </p>
+                    <p className="text-[12px] text-white/75 pt-0.5">
+                      Envie ilustrações, grafites ou tipografias autorais.
+                    </p>
+                  </div>
                 </div>
                 <button
                   onClick={() => setView("arte")}

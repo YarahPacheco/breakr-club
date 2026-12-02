@@ -106,21 +106,27 @@ export default function UniverseFeedView({ universe }: { universe: Universe }) {
             )}
           </h1>
 
-          <p className="mt-3 text-[14px] md:text-[16px] text-white/90 max-w-[60ch] leading-relaxed">
+          <div className="mt-3 max-w-[60ch] space-y-1">
             {isQuebre ? (
               <>
-                Galeria de quem vive o espírito Break Rules.
-                <br />
-                Poste sua manobra, esporte radical ou atitude.
+                <p className="text-[15px] md:text-[18px] font-extrabold text-white underline decoration-breakr-lime decoration-2 underline-offset-4">
+                  Galeria de quem vive o espírito Break Rules.
+                </p>
+                <p className="text-[13px] md:text-[15px] text-white/80 pt-0.5">
+                  Poste sua manobra, esporte radical ou atitude.
+                </p>
               </>
             ) : (
               <>
-                Sua arte estampada no próximo lançamento!
-                <br />
-                Envie ilustrações, grafites ou tipografias autorais.
+                <p className="text-[15px] md:text-[18px] font-extrabold text-white underline decoration-breakr-red decoration-2 underline-offset-4">
+                  Sua arte estampada no próximo lançamento!
+                </p>
+                <p className="text-[13px] md:text-[15px] text-white/80 pt-0.5">
+                  Envie ilustrações, grafites ou tipografias autorais.
+                </p>
               </>
             )}
-          </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
