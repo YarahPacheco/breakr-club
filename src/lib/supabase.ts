@@ -23,6 +23,7 @@ export const DEFAULT_COMPANY_CNPJ =
 
 export const ADMIN_EMAILS = [
   "breakr2025@gmail.com",
+  "yarah.pacheco@gmail.com",
   "gestao@breakrstore.com.br",
 ];
 
