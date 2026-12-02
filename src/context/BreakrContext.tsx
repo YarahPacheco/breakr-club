@@ -1,6 +1,13 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import {
   AppView,
   ContactMessage,
@@ -145,15 +152,35 @@ const BreakrContext = createContext<BreakrContextValue | null>(null);
 
 const STORAGE_KEY = "breakr_club_mvp_v3";
 
+function formatRelativePtBr(iso: string): string {
+  const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (diffSec < 60) return "agora";
+  if (diffSec < 3600) return `há ${Math.floor(diffSec / 60)}min`;
+  if (diffSec < 86400) return `há ${Math.floor(diffSec / 3600)}h`;
+  return `há ${Math.floor(diffSec / 86400)}d`;
+}
+
 export function BreakrProvider({ children }: { children: React.ReactNode }) {
   const [view, setView] = useState<AppView>("home");
-  const [profiles, setProfiles] = useState<UserProfile[]>(INITIAL_PROFILES);
+  const [profiles, setProfiles] = useState<UserProfile[]>(
+    isSupabaseConfigured ? [] : INITIAL_PROFILES
+  );
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
-  const [cycles, setCycles] = useState<Cycle[]>(INITIAL_CYCLES);
-  const [posts, setPosts] = useState<Post[]>(INITIAL_POSTS);
-  const [hallOfFame, setHallOfFame] = useState<HallOfFameEntry[]>(INITIAL_HALL_OF_FAME);
-  const [messages, setMessages] = useState<ContactMessage[]>(INITIAL_MESSAGES);
-  const [storeClicks, setStoreClicks] = useState<StoreClickEvent[]>(INITIAL_STORE_CLICKS);
+  const [cycles, setCycles] = useState<Cycle[]>(
+    isSupabaseConfigured ? [] : INITIAL_CYCLES
+  );
+  const [posts, setPosts] = useState<Post[]>(
+    isSupabaseConfigured ? [] : INITIAL_POSTS
+  );
+  const [hallOfFame, setHallOfFame] = useState<HallOfFameEntry[]>(
+    isSupabaseConfigured ? [] : INITIAL_HALL_OF_FAME
+  );
+  const [messages, setMessages] = useState<ContactMessage[]>(
+    isSupabaseConfigured ? [] : INITIAL_MESSAGES
+  );
+  const [storeClicks, setStoreClicks] = useState<StoreClickEvent[]>(
+    isSupabaseConfigured ? [] : INITIAL_STORE_CLICKS
+  );
   const [companyCnpj, setCompanyCnpj] = useState<string>(DEFAULT_COMPANY_CNPJ);
   const [hydrated, setHydrated] = useState(false);
 
@@ -168,35 +195,187 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
   const [contactTargetPostId, setContactTargetPostId] = useState<string | undefined>(undefined);
   const [sharePayload, setSharePayload] = useState<SharePayload | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [pendingRecoveryCodes, setPendingRecoveryCodes] = useState<
-    Record<string, string>
-  >({});
-  const [isSupabaseRecoverySession, setIsSupabaseRecoverySession] =
-    useState(false);
+  const [pendingRecoveryCodes, setPendingRecoveryCodes] = useState<Record<string, string>>({});
+  const [isSupabaseRecoverySession, setIsSupabaseRecoverySession] = useState(false);
 
-  const notify = (msg: string) => {
+  const notify = useCallback((msg: string) => {
     setToast(msg);
     setTimeout(() => {
       setToast((prev) => (prev === msg ? null : prev));
     }, 3200);
-  };
+  }, []);
+
+  // Sincronização completa com o PostgreSQL do Supabase em Produção
+  const loadFromSupabase = useCallback(async () => {
+    if (!isSupabaseConfigured || !supabase) return;
+
+    const [
+      { data: profRows },
+      { data: cycleRows },
+      { data: postRows },
+      { data: likeRows },
+      { data: hofRows },
+      { data: clickRows },
+      { data: msgRows },
+    ] = await Promise.all([
+      supabase.from("profiles").select("*").order("created_at", { ascending: false }),
+      supabase.from("cycles").select("*").order("number", { ascending: true }),
+      supabase.from("posts").select("*").order("created_at", { ascending: false }),
+      supabase.from("post_likes").select("post_id, user_id"),
+      supabase.from("hall_of_fame").select("*").order("cycle_number", { ascending: false }),
+      supabase.from("store_clicks").select("*").order("created_at", { ascending: false }),
+      supabase.from("contact_messages").select("*").order("created_at", { ascending: false }),
+    ]);
+
+    const mappedProfiles: UserProfile[] = (profRows || []).map((r) => ({
+      id: r.id,
+      email: r.email,
+      username: r.username,
+      avatarUrl:
+        r.avatar_url ||
+        `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(
+          r.username
+        )}&backgroundColor=d2ff00&textColor=0e0e11`,
+      bio: r.bio || "Membro Breakr Club",
+      socialUrl: r.social_url || "",
+      role: r.role === "admin" ? "admin" : "member",
+      isBlocked: Boolean(r.is_blocked),
+      marketingOptIn: Boolean(r.marketing_opt_in),
+      termsAcceptedAt: r.terms_accepted_at,
+      createdAt: r.created_at,
+    }));
+    setProfiles(mappedProfiles);
+
+    const profileMap = new Map(mappedProfiles.map((u) => [u.id, u]));
+
+    setCycles(
+      (cycleRows || []).map((c) => ({
+        id: c.id,
+        number: c.number,
+        title: c.title,
+        startsAt: c.starts_at,
+        endsAt: c.ends_at,
+        status: c.status === "active" ? "active" : "closed",
+        prizeFirst: c.prize_first,
+        prizeSecond: c.prize_second,
+        prizeThird: c.prize_third,
+      }))
+    );
+
+    const likesByPost = new Map<string, string[]>();
+    (likeRows || []).forEach((lk) => {
+      const arr = likesByPost.get(lk.post_id) || [];
+      arr.push(lk.user_id);
+      likesByPost.set(lk.post_id, arr);
+    });
+
+    setPosts(
+      (postRows || []).map((p) => {
+        const author = profileMap.get(p.user_id);
+        const likers = likesByPost.get(p.id) || [];
+        return {
+          id: p.id,
+          cycleId: p.cycle_id,
+          userId: p.user_id,
+          username: author?.username || "membro",
+          userAvatar:
+            author?.avatarUrl ||
+            "https://api.dicebear.com/9.x/initials/svg?seed=BR&backgroundColor=d2ff00&textColor=0e0e11",
+          universe: p.universe === "arte" ? "arte" : "quebre",
+          imageUrl: p.image_url,
+          caption: p.caption || "",
+          status: p.status as PostStatus,
+          likes: likers.length,
+          likedByUserIds: likers,
+          createdAt: formatRelativePtBr(p.created_at),
+          createdAtMs: new Date(p.created_at).getTime(),
+        };
+      })
+    );
+
+    setHallOfFame(
+      (hofRows || []).map((h) => ({
+        id: h.id,
+        cycleId: h.cycle_id,
+        cycleNumber: h.cycle_number,
+        cycleTitle: h.cycle_title,
+        closedAt: h.closed_at,
+        universe: h.universe === "arte" ? "arte" : "quebre",
+        rank: h.rank as 1 | 2 | 3,
+        postId: h.post_id || "",
+        username: h.username,
+        userEmail: h.user_email,
+        userAvatar:
+          h.user_avatar ||
+          `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(
+            h.username
+          )}&backgroundColor=d2ff00&textColor=0e0e11`,
+        imageUrl: h.image_url,
+        caption: h.caption || "",
+        finalLikes: h.final_likes,
+        prizeAwarded: h.prize_awarded,
+        storeProductUrl: h.store_product_url || undefined,
+      }))
+    );
+
+    if (clickRows) {
+      setStoreClicks(
+        clickRows.map((sc) => ({
+          id: sc.id,
+          source: sc.source,
+          userId: sc.user_id || undefined,
+          createdAt: sc.created_at,
+        }))
+      );
+    }
+
+    if (msgRows) {
+      setMessages(
+        msgRows.map((m) => ({
+          id: m.id,
+          type: m.type === "report" ? "report" : "contact",
+          senderName: m.sender_name,
+          senderEmail: m.sender_email,
+          subject: m.subject,
+          message: m.message,
+          targetPostId: m.target_post_id || undefined,
+          resolved: Boolean(m.resolved),
+          createdAt: new Date(m.created_at).toLocaleString("pt-BR", {
+            day: "2-digit",
+            month: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+        }))
+      );
+    }
+  }, []);
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed.profiles)) setProfiles(parsed.profiles);
-        if (parsed.currentUserId !== undefined) setCurrentUserId(parsed.currentUserId);
-        if (Array.isArray(parsed.cycles)) setCycles(parsed.cycles);
-        if (Array.isArray(parsed.posts)) setPosts(parsed.posts);
-        if (Array.isArray(parsed.hallOfFame)) setHallOfFame(parsed.hallOfFame);
-        if (Array.isArray(parsed.messages)) setMessages(parsed.messages);
-        if (Array.isArray(parsed.storeClicks)) setStoreClicks(parsed.storeClicks);
-        if (parsed.companyCnpj) setCompanyCnpj(parsed.companyCnpj);
+    if (!isSupabaseConfigured) {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed.profiles)) setProfiles(parsed.profiles);
+          if (parsed.currentUserId !== undefined) setCurrentUserId(parsed.currentUserId);
+          if (Array.isArray(parsed.cycles)) setCycles(parsed.cycles);
+          if (Array.isArray(parsed.posts)) setPosts(parsed.posts);
+          if (Array.isArray(parsed.hallOfFame)) setHallOfFame(parsed.hallOfFame);
+          if (Array.isArray(parsed.messages)) setMessages(parsed.messages);
+          if (Array.isArray(parsed.storeClicks)) setStoreClicks(parsed.storeClicks);
+          if (parsed.companyCnpj) setCompanyCnpj(parsed.companyCnpj);
+        }
+      } catch {
+        // Ignora cache inválido
       }
-    } catch {
-      // Ignora cache inválido
+    } else if (supabase) {
+      loadFromSupabase();
+      supabase.auth.getSession().then(({ data }) => {
+        if (data.session?.user) {
+          setCurrentUserId(data.session.user.id);
+        }
+      });
     }
 
     if (typeof window !== "undefined") {
@@ -212,22 +391,26 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     }
     setHydrated(true);
 
-    // Escuta o link oficial criptografado de recuperação de senha enviado por e-mail pelo Supabase
     if (isSupabaseConfigured && supabase) {
-      const { data: listener } = supabase.auth.onAuthStateChange((event) => {
+      const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
         if (event === "PASSWORD_RECOVERY") {
           setIsSupabaseRecoverySession(true);
           setAuthModalOpen(true);
+        } else if (session?.user) {
+          setCurrentUserId(session.user.id);
+          loadFromSupabase();
+        } else if (event === "SIGNED_OUT") {
+          setCurrentUserId(null);
         }
       });
       return () => {
         listener.subscription.unsubscribe();
       };
     }
-  }, []);
+  }, [loadFromSupabase]);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || isSupabaseConfigured) return;
     try {
       localStorage.setItem(
         STORAGE_KEY,
@@ -314,7 +497,6 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
 
   const closeContactModal = () => setContactModalOpen(false);
 
-  // Aciona a gaveta nativa de aplicativos no celular (Web Share API) ou abre modal de opções
   const shareContent = async (payload: SharePayload) => {
     const isMobileDevice =
       typeof navigator !== "undefined" &&
@@ -385,14 +567,40 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
       };
     }
 
+    const avatarUrl = `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(
+      cleanUser
+    )}&backgroundColor=d2ff00&textColor=0e0e11`;
+    const assignedRole = ADMIN_EMAILS.includes(cleanEmail) ? "admin" : "member";
+
     if (isSupabaseConfigured && supabase) {
-      const { error: sbErr } = await supabase.auth.signUp({
+      const { data: authData, error: sbErr } = await supabase.auth.signUp({
         email: cleanEmail,
         password: input.password,
       });
-      if (sbErr) {
-        return { ok: false, error: sbErr.message };
+      if (sbErr || !authData.user) {
+        return { ok: false, error: sbErr?.message || "Erro ao registrar conta." };
       }
+
+      const { error: profErr } = await supabase.from("profiles").insert({
+        id: authData.user.id,
+        email: cleanEmail,
+        username: cleanUser,
+        avatar_url: avatarUrl,
+        bio: "Membro Breakr Club",
+        social_url: "",
+        role: assignedRole,
+        marketing_opt_in: input.marketingOptIn,
+      });
+
+      if (profErr) {
+        return { ok: false, error: "Erro ao salvar perfil. Verifique se o @ está livre." };
+      }
+
+      await loadFromSupabase();
+      setCurrentUserId(authData.user.id);
+      setAuthModalOpen(false);
+      notify(`Bem-vindo(a), @${cleanUser}! Conta criada com sucesso.`);
+      return { ok: true };
     }
 
     const nowIso = new Date().toISOString();
@@ -401,12 +609,10 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
       email: cleanEmail,
       username: cleanUser,
       password: input.password,
-      avatarUrl: `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(
-        cleanUser
-      )}&backgroundColor=d2ff00&textColor=0e0e11`,
+      avatarUrl,
       bio: "Membro Breakr Club",
       socialUrl: "",
-      role: ADMIN_EMAILS.includes(cleanEmail) ? "admin" : "member",
+      role: assignedRole,
       isBlocked: false,
       marketingOptIn: input.marketingOptIn,
       termsAcceptedAt: nowIso,
@@ -435,6 +641,31 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     const found = profiles.find(
       (p) => p.email.toLowerCase() === clean || p.username.toLowerCase() === clean
     );
+
+    if (isSupabaseConfigured && supabase) {
+      const targetEmail = found ? found.email : clean;
+      if (!targetEmail.includes("@")) {
+        return { ok: false, error: "Usuário não encontrado. Verifique seu @ ou use seu e-mail." };
+      }
+      const { data: signData, error: sbErr } =
+        await supabase.auth.signInWithPassword({
+          email: targetEmail,
+          password,
+        });
+      if (sbErr || !signData.user) {
+        return { ok: false, error: "E-mail ou senha incorretos." };
+      }
+      if (found?.isBlocked) {
+        await supabase.auth.signOut();
+        return { ok: false, error: "Esta conta foi suspensa pela moderação." };
+      }
+      await loadFromSupabase();
+      setCurrentUserId(signData.user.id);
+      setAuthModalOpen(false);
+      notify(`Olá novamente, @${found?.username || clean}!`);
+      return { ok: true };
+    }
+
     if (!found) {
       return {
         ok: false,
@@ -442,19 +673,9 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
       };
     }
 
-    if (isSupabaseConfigured && supabase) {
-      const { error: sbErr } = await supabase.auth.signInWithPassword({
-        email: found.email,
-        password,
-      });
-      if (sbErr) {
-        return { ok: false, error: "E-mail ou senha incorretos." };
-      }
-    } else {
-      const expectedPassword = found.password || "123456";
-      if (password !== expectedPassword) {
-        return { ok: false, error: "Senha incorreta. Tente novamente!" };
-      }
+    const expectedPassword = found.password || "123456";
+    if (password !== expectedPassword) {
+      return { ok: false, error: "Senha incorreta. Tente novamente!" };
     }
 
     if (found.isBlocked) {
@@ -466,7 +687,6 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     return { ok: true };
   };
 
-  // Etapa 1: Envia link/código secreto exclusivamente para a caixa de entrada do e-mail cadastrado
   const requestPasswordRecovery = async (
     email: string
   ): Promise<{ ok: boolean; devCode?: string; message?: string; error?: string }> => {
@@ -493,7 +713,6 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
       };
     }
 
-    // Modo de desenvolvimento local (antes de conectar o servidor de e-mail do Supabase no Passo 2)
     const found = profiles.find((p) => p.email.toLowerCase() === cleanEmail);
     if (!found) {
       return {
@@ -512,7 +731,6 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     };
   };
 
-  // Etapa 2 (Modo Local): Valida o código secreto recebido no e-mail antes de permitir nova senha
   const confirmPasswordRecovery = async (
     email: string,
     code: string,
@@ -553,7 +771,6 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     return { ok: true };
   };
 
-  // Etapa 2 (Produção Supabase): Só executa após o usuário clicar no link real recebido em seu e-mail
   const completeSupabaseNewPassword = async (
     newPassword: string
   ): Promise<{ ok: boolean; error?: string }> => {
@@ -574,6 +791,7 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
   };
 
   const switchDemoRole = (mode: "visitor" | "member" | "admin") => {
+    if (isSupabaseConfigured) return;
     if (mode === "visitor") {
       setCurrentUserId(null);
       if (view === "admin") setView("home");
@@ -595,6 +813,9 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = () => {
+    if (isSupabaseConfigured && supabase) {
+      supabase.auth.signOut();
+    }
     setCurrentUserId(null);
     if (view === "admin") setView("home");
     notify("Você saiu da sua conta.");
@@ -627,6 +848,19 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     let cleanSocial = data.socialUrl.trim();
     if (cleanSocial && !/^https?:\/\//i.test(cleanSocial)) {
       cleanSocial = `https://${cleanSocial}`;
+    }
+
+    if (isSupabaseConfigured && supabase) {
+      supabase
+        .from("profiles")
+        .update({
+          username: cleanUser,
+          bio: data.bio.slice(0, 180),
+          social_url: cleanSocial.slice(0, 200),
+          avatar_url: data.avatarUrl || currentUser.avatarUrl,
+        })
+        .eq("id", currentUser.id)
+        .then(() => loadFromSupabase());
     }
 
     setProfiles((prev) =>
@@ -663,6 +897,15 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
   const deleteOwnAccount = () => {
     if (!currentUser) return;
     const uid = currentUser.id;
+
+    if (isSupabaseConfigured && supabase) {
+      supabase
+        .from("profiles")
+        .delete()
+        .eq("id", uid)
+        .then(() => supabase?.auth.signOut());
+    }
+
     setPosts((prev) =>
       prev
         .filter((p) => p.userId !== uid)
@@ -692,10 +935,29 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
+    const target = posts.find((p) => p.id === postId);
+    if (!target) return;
+    const alreadyLiked = target.likedByUserIds.includes(currentUser.id);
+
+    if (isSupabaseConfigured && supabase) {
+      if (alreadyLiked) {
+        supabase
+          .from("post_likes")
+          .delete()
+          .eq("post_id", postId)
+          .eq("user_id", currentUser.id)
+          .then(() => loadFromSupabase());
+      } else {
+        supabase
+          .from("post_likes")
+          .insert({ post_id: postId, user_id: currentUser.id })
+          .then(() => loadFromSupabase());
+      }
+    }
+
     setPosts((prev) =>
       prev.map((post) => {
         if (post.id !== postId) return post;
-        const alreadyLiked = post.likedByUserIds.includes(currentUser.id);
         return {
           ...post,
           likes: alreadyLiked ? Math.max(0, post.likes - 1) : post.likes + 1,
@@ -765,7 +1027,43 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
       return { ok: false, error: check.reason };
     }
 
+    const initialStatus: PostStatus =
+      currentUser.role === "admin" ? "approved" : "pending";
     const nowMs = Date.now();
+
+    if (isSupabaseConfigured && supabase) {
+      (async () => {
+        let finalImgUrl = data.imageUrl;
+        try {
+          const resp = await fetch(data.imageUrl);
+          const blob = await resp.blob();
+          const filePath = `${currentUser.id}/${nowMs}.webp`;
+          const { error: upErr } = await supabase.storage
+            .from("posts-media")
+            .upload(filePath, blob, { contentType: "image/webp" });
+          if (!upErr) {
+            const { data: pub } = supabase.storage
+              .from("posts-media")
+              .getPublicUrl(filePath);
+            if (pub?.publicUrl) finalImgUrl = pub.publicUrl;
+          }
+        } catch {
+          // Mantém WebP otimizado caso bucket esteja privado
+        }
+
+        await supabase.from("posts").insert({
+          cycle_id: activeCycle.id,
+          user_id: currentUser.id,
+          universe: data.universe,
+          image_url: finalImgUrl,
+          caption: data.caption.trim().slice(0, 240),
+          status: initialStatus,
+          author_rights_accepted: true,
+        });
+        await loadFromSupabase();
+      })();
+    }
+
     const newPost: Post = {
       id: `post-${nowMs}`,
       cycleId: activeCycle.id,
@@ -775,7 +1073,7 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
       universe: data.universe,
       imageUrl: data.imageUrl,
       caption: data.caption.trim().slice(0, 240),
-      status: currentUser.role === "admin" ? "approved" : "pending",
+      status: initialStatus,
       likes: 0,
       likedByUserIds: [],
       createdAt: "agora",
@@ -794,12 +1092,26 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
   };
 
   const deletePost = (postId: string) => {
+    if (isSupabaseConfigured && supabase) {
+      supabase
+        .from("posts")
+        .delete()
+        .eq("id", postId)
+        .then(() => loadFromSupabase());
+    }
     setPosts((prev) => prev.filter((p) => p.id !== postId));
     if (selectedPostId === postId) setSelectedPostId(null);
     notify("Publicação excluída.");
   };
 
   const moderatePost = (postId: string, status: PostStatus) => {
+    if (isSupabaseConfigured && supabase) {
+      supabase
+        .from("posts")
+        .update({ status })
+        .eq("id", postId)
+        .then(() => loadFromSupabase());
+    }
     setPosts((prev) =>
       prev.map((p) => (p.id === postId ? { ...p, status } : p))
     );
@@ -807,6 +1119,14 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toggleBlockUser = (userId: string) => {
+    const target = profiles.find((p) => p.id === userId);
+    if (target && isSupabaseConfigured && supabase) {
+      supabase
+        .from("profiles")
+        .update({ is_blocked: !target.isBlocked })
+        .eq("id", userId)
+        .then(() => loadFromSupabase());
+    }
     setProfiles((prev) =>
       prev.map((p) =>
         p.id === userId ? { ...p, isBlocked: !p.isBlocked } : p
@@ -861,6 +1181,36 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
       });
     });
 
+    if (isSupabaseConfigured && supabase) {
+      (async () => {
+        if (newEntries.length > 0) {
+          await supabase.from("hall_of_fame").insert(
+            newEntries.map((e) => ({
+              cycle_id: e.cycleId,
+              cycle_number: e.cycleNumber,
+              cycle_title: e.cycleTitle,
+              closed_at: e.closedAt,
+              universe: e.universe,
+              rank: e.rank,
+              post_id: e.postId || null,
+              username: e.username,
+              user_email: e.userEmail,
+              user_avatar: e.userAvatar,
+              image_url: e.imageUrl,
+              caption: e.caption,
+              final_likes: e.finalLikes,
+              prize_awarded: e.prizeAwarded,
+            }))
+          );
+        }
+        await supabase
+          .from("cycles")
+          .update({ status: "closed" })
+          .eq("id", activeCycle.id);
+        await loadFromSupabase();
+      })();
+    }
+
     setHallOfFame((prev) => [...newEntries, ...prev]);
     setCycles((prev) =>
       prev.map((c) => (c.id === activeCycle.id ? { ...c, status: "closed" } : c))
@@ -897,6 +1247,23 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
       prizeThird: input.prizeThird.trim() || "Cupom 20% OFF na Loja Breakr",
     };
 
+    if (isSupabaseConfigured && supabase) {
+      (async () => {
+        await supabase.from("cycles").update({ status: "closed" }).eq("status", "active");
+        await supabase.from("cycles").insert({
+          number: created.number,
+          title: created.title,
+          starts_at: created.startsAt,
+          ends_at: created.endsAt,
+          status: "active",
+          prize_first: created.prizeFirst,
+          prize_second: created.prizeSecond,
+          prize_third: created.prizeThird,
+        });
+        await loadFromSupabase();
+      })();
+    }
+
     setCycles((prev) => [
       ...prev.map((c) => ({ ...c, status: "closed" as const })),
       created,
@@ -905,6 +1272,13 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updateHallStoreLink = (hofId: string, storeUrl: string) => {
+    if (isSupabaseConfigured && supabase) {
+      supabase
+        .from("hall_of_fame")
+        .update({ store_product_url: storeUrl.trim() })
+        .eq("id", hofId)
+        .then(() => loadFromSupabase());
+    }
     setHallOfFame((prev) =>
       prev.map((item) =>
         item.id === hofId ? { ...item, storeProductUrl: storeUrl.trim() } : item
@@ -921,6 +1295,20 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     message: string;
     targetPostId?: string;
   }) => {
+    if (isSupabaseConfigured && supabase) {
+      supabase
+        .from("contact_messages")
+        .insert({
+          type: data.type,
+          sender_name: data.senderName.trim(),
+          sender_email: data.senderEmail.trim(),
+          subject: data.subject.trim(),
+          message: data.message.trim(),
+          target_post_id: data.targetPostId || null,
+        })
+        .then(() => loadFromSupabase());
+    }
+
     const item: ContactMessage = {
       id: `msg-${Date.now()}`,
       type: data.type,
@@ -947,6 +1335,14 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toggleResolveMessage = (id: string) => {
+    const target = messages.find((m) => m.id === id);
+    if (target && isSupabaseConfigured && supabase) {
+      supabase
+        .from("contact_messages")
+        .update({ resolved: !target.resolved })
+        .eq("id", id)
+        .then(() => loadFromSupabase());
+    }
     setMessages((prev) =>
       prev.map((m) => (m.id === id ? { ...m, resolved: !m.resolved } : m))
     );

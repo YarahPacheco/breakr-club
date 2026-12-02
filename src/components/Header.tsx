@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useBreakr } from "@/context/BreakrContext";
 import BreakrLogo from "@/components/BreakrLogo";
+import { isSupabaseConfigured } from "@/lib/supabase";
 
 export function useCycleCountdown(endsAt?: string, startsAt?: string) {
   const [remaining, setRemaining] = useState({
@@ -145,8 +146,9 @@ export default function Header() {
 
           {/* Botões Simétricos (Mesma altura h-9 no mobile!) */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            {/* Atalho rápido de perfil de demonstração (apenas Desktop) */}
-            <div className="hidden lg:flex items-center bg-breakr-card border border-white/15 text-[10px] font-bold uppercase tracking-wider h-9 p-0.5">
+            {/* Atalho rápido de perfil de demonstração (apenas em ambiente sem banco conectado) */}
+            {!isSupabaseConfigured && (
+              <div className="hidden lg:flex items-center bg-breakr-card border border-white/15 text-[10px] font-bold uppercase tracking-wider h-9 p-0.5">
               <button
                 onClick={() => switchDemoRole("visitor")}
                 className={`px-2.5 h-full transition ${
@@ -178,6 +180,7 @@ export default function Header() {
                 Gestor
               </button>
             </div>
+            )}
 
             <button
               onClick={() => openOfficialStore("header_loja")}
@@ -345,36 +348,38 @@ export default function Header() {
               <Plus className="w-4 h-4" /> PUBLICAR FOTO OU ARTE
             </button>
 
-            <div className="grid grid-cols-3 gap-1.5 pt-1">
-              <button
-                onClick={() => {
-                  switchDemoRole("visitor");
-                  setMobileMenuOpen(false);
-                }}
-                className="border border-white/15 py-2 text-[10px] font-bold uppercase"
-              >
-                Modo Visitante
-              </button>
-              <button
-                onClick={() => {
-                  switchDemoRole("member");
-                  setMobileMenuOpen(false);
-                }}
-                className="border border-white/15 py-2 text-[10px] font-bold uppercase text-breakr-lime"
-              >
-                Modo Cliente
-              </button>
-              <button
-                onClick={() => {
-                  switchDemoRole("admin");
-                  setView("admin");
-                  setMobileMenuOpen(false);
-                }}
-                className="border border-white/15 py-2 text-[10px] font-bold uppercase text-breakr-red"
-              >
-                Modo Gestor
-              </button>
-            </div>
+            {!isSupabaseConfigured && (
+              <div className="grid grid-cols-3 gap-1.5 pt-1">
+                <button
+                  onClick={() => {
+                    switchDemoRole("visitor");
+                    setMobileMenuOpen(false);
+                  }}
+                  className="border border-white/15 py-2 text-[10px] font-bold uppercase"
+                >
+                  Modo Visitante
+                </button>
+                <button
+                  onClick={() => {
+                    switchDemoRole("member");
+                    setMobileMenuOpen(false);
+                  }}
+                  className="border border-white/15 py-2 text-[10px] font-bold uppercase text-breakr-lime"
+                >
+                  Modo Cliente
+                </button>
+                <button
+                  onClick={() => {
+                    switchDemoRole("admin");
+                    setView("admin");
+                    setMobileMenuOpen(false);
+                  }}
+                  className="border border-white/15 py-2 text-[10px] font-bold uppercase text-breakr-red"
+                >
+                  Modo Gestor
+                </button>
+              </div>
+            )}
 
             {currentUser && (
               <button

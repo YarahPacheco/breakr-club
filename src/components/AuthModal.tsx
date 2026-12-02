@@ -459,28 +459,30 @@ export default function AuthModal() {
                 <span>ENTRAR NA MINHA CONTA →</span>
               </button>
 
-              {/* Atalhos rápidos para avaliação/demonstração */}
-              <div className="pt-3 border-t border-white/10">
-                <p className="text-[11px] text-white/50 mb-2 uppercase tracking-wider font-bold">
-                  Acesso rápido de demonstração (senha padrão: 123456):
-                </p>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => loginUser("kai.breaks", "123456")}
-                    className="border border-white/15 hover:border-breakr-lime py-2 px-2 text-[11px] font-bold text-white/85"
-                  >
-                    Cliente (@kai.breaks)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => loginUser("breakr2025@gmail.com", "123456")}
-                    className="border border-white/15 hover:border-breakr-red py-2 px-2 text-[11px] font-bold text-breakr-red"
-                  >
-                    Gestor (@breakr.oficial)
-                  </button>
+              {/* Atalhos rápidos apenas em modo de demonstração local */}
+              {!isSupabaseConfigured && (
+                <div className="pt-3 border-t border-white/10">
+                  <p className="text-[11px] text-white/50 mb-2 uppercase tracking-wider font-bold">
+                    Acesso rápido de demonstração (senha padrão: 123456):
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => loginUser("kai.breaks", "123456")}
+                      className="border border-white/15 hover:border-breakr-lime py-2 px-2 text-[11px] font-bold text-white/85"
+                    >
+                      Cliente (@kai.breaks)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => loginUser("breakr2025@gmail.com", "123456")}
+                      className="border border-white/15 hover:border-breakr-red py-2 px-2 text-[11px] font-bold text-breakr-red"
+                    >
+                      Gestor (@breakr.oficial)
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )}
             </form>
           )}
 
