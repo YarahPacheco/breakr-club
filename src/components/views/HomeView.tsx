@@ -70,11 +70,10 @@ export default function HomeView() {
           <p className="mt-5 text-[15px] md:text-[17px] text-[#EDEDED] font-normal max-w-[54ch] leading-relaxed">
             O ponto de encontro de quem veste{" "}
             <strong className="font-bold text-breakr-lime">Breakr</strong>.
-            <span className="block mt-1">
-              Publique fotos vivendo no limite ou envie sua arte autoral para
-              inspirar novas estampas da marca.
-            </span>
-            <strong className="block mt-1.5 font-bold text-white">
+            <br />
+            Publique fotos vivendo no limite ou envie sua arte autoral para
+            inspirar novas estampas da marca.{" "}
+            <strong className="font-bold text-white">
               Os mais votados de cada ciclo podem levar cupons, vouchers, peças
               oficiais e aparecerão nas redes sociais da Breakr.
             </strong>
