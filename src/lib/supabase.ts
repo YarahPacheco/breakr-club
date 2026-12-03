@@ -34,3 +34,11 @@ export function buildStoreUtmUrl(source: string, customPath = ""): string {
     source
   )}&utm_campaign=comunidade_breakr`;
 }
+
+export function normalizeMediaUrl(url?: string | null): string {
+  if (!url) return "";
+  return url.replace(
+    /^https:\/\/[^/]+\.supabase\.co\/storage\/v1\/object\/public\/posts-media\//i,
+    "/media/"
+  );
+}

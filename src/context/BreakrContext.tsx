@@ -32,6 +32,7 @@ import {
   buildStoreUtmUrl,
   DEFAULT_COMPANY_CNPJ,
   isSupabaseConfigured,
+  normalizeMediaUrl,
   supabase,
 } from "@/lib/supabase";
 
@@ -235,7 +236,7 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
       email: r.email,
       username: r.username,
       avatarUrl:
-        r.avatar_url ||
+        normalizeMediaUrl(r.avatar_url) ||
         `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(
           r.username
         )}&backgroundColor=d2ff00&textColor=0e0e11`,
@@ -285,7 +286,7 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
             author?.avatarUrl ||
             "https://api.dicebear.com/9.x/initials/svg?seed=BR&backgroundColor=d2ff00&textColor=0e0e11",
           universe: p.universe === "arte" ? "arte" : "quebre",
-          imageUrl: p.image_url,
+          imageUrl: normalizeMediaUrl(p.image_url),
           caption: p.caption || "",
           status: p.status as PostStatus,
           likes: likers.length,
@@ -309,11 +310,11 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
         username: h.username,
         userEmail: h.user_email,
         userAvatar:
-          h.user_avatar ||
+          normalizeMediaUrl(h.user_avatar) ||
           `https://api.dicebear.com/9.x/initials/svg?seed=${encodeURIComponent(
             h.username
           )}&backgroundColor=d2ff00&textColor=0e0e11`,
-        imageUrl: h.image_url,
+        imageUrl: normalizeMediaUrl(h.image_url),
         caption: h.caption || "",
         finalLikes: h.final_likes,
         prizeAwarded: h.prize_awarded,
