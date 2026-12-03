@@ -58,6 +58,19 @@ export interface SharePayload {
   url: string;
 }
 
+export interface ZoomImagePayload {
+  url: string;
+  username?: string;
+  caption?: string;
+}
+
+export interface ConfirmDialogPayload {
+  title: string;
+  message: string;
+  confirmLabel?: string;
+  onConfirm: () => void;
+}
+
 interface BreakrContextValue {
   view: AppView;
   setView: (v: AppView) => void;
@@ -93,6 +106,14 @@ interface BreakrContextValue {
   sharePayload: SharePayload | null;
   shareContent: (payload: SharePayload) => Promise<void>;
   closeShareSheet: () => void;
+
+  zoomImage: ZoomImagePayload | null;
+  openImageZoom: (payload: ZoomImagePayload) => void;
+  closeImageZoom: () => void;
+
+  confirmDialog: ConfirmDialogPayload | null;
+  openConfirmDialog: (payload: ConfirmDialogPayload) => void;
+  closeConfirmDialog: () => void;
 
   toast: string | null;
   notify: (msg: string) => void;
@@ -198,6 +219,8 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
   const [contactInitialType, setContactInitialType] = useState<"contact" | "report">("contact");
   const [contactTargetPostId, setContactTargetPostId] = useState<string | undefined>(undefined);
   const [sharePayload, setSharePayload] = useState<SharePayload | null>(null);
+  const [zoomImage, setZoomImage] = useState<ZoomImagePayload | null>(null);
+  const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogPayload | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [pendingRecoveryCodes, setPendingRecoveryCodes] = useState<Record<string, string>>({});
   const [isSupabaseRecoverySession, setIsSupabaseRecoverySession] = useState(false);
@@ -528,6 +551,12 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
   };
 
   const closeShareSheet = () => setSharePayload(null);
+
+  const openImageZoom = (payload: ZoomImagePayload) => setZoomImage(payload);
+  const closeImageZoom = () => setZoomImage(null);
+
+  const openConfirmDialog = (payload: ConfirmDialogPayload) => setConfirmDialog(payload);
+  const closeConfirmDialog = () => setConfirmDialog(null);
 
   const registerUser = async (
     input: RegisterInput
@@ -909,7 +938,7 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     return { ok: true };
   };
 
-  const deleteOwnAccount = () => {
+  const performDeleteOwnAccount = () => {
     if (!currentUser) return;
     const uid = currentUser.id;
 
@@ -938,6 +967,17 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     setCurrentUserId(null);
     setView("home");
     notify("Sua conta e seus dados pessoais foram excluídos conforme a LGPD.");
+  };
+
+  const deleteOwnAccount = () => {
+    if (!currentUser) return;
+    setConfirmDialog({
+      title: "Excluir Conta Permanentemente",
+      message:
+        "Tem certeza que deseja excluir sua conta e todas as suas publicações? Esta ação é permanente e não poderá ser desfeita.",
+      confirmLabel: "Sim, Excluir Conta",
+      onConfirm: performDeleteOwnAccount,
+    });
   };
 
   const toggleLike = (postId: string) => {
@@ -1136,7 +1176,7 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     return { ok: true };
   };
 
-  const deletePost = (postId: string) => {
+  const performDeletePost = (postId: string) => {
     if (isSupabaseConfigured && supabase) {
       supabase
         .from("posts")
@@ -1147,6 +1187,16 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     setPosts((prev) => prev.filter((p) => p.id !== postId));
     if (selectedPostId === postId) setSelectedPostId(null);
     notify("Publicação excluída.");
+  };
+
+  const deletePost = (postId: string) => {
+    setConfirmDialog({
+      title: "Confirmar Exclusão",
+      message:
+        "Tem certeza que deseja excluir esta publicação? Esta ação não poderá ser desfeita.",
+      confirmLabel: "Sim, Excluir",
+      onConfirm: () => performDeletePost(postId),
+    });
   };
 
   const moderatePost = (postId: string, status: PostStatus) => {
@@ -1455,6 +1505,12 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
         sharePayload,
         shareContent,
         closeShareSheet,
+        zoomImage,
+        openImageZoom,
+        closeImageZoom,
+        confirmDialog,
+        openConfirmDialog,
+        closeConfirmDialog,
         toast,
         notify,
         registerUser,

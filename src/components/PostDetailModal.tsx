@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Copy, Flag, Heart, Share2, Trash2, X } from "lucide-react";
+import { Copy, Flag, Heart, Maximize2, Share2, Trash2, X } from "lucide-react";
 import { useBreakr } from "@/context/BreakrContext";
 
 export default function PostDetailModal() {
@@ -14,6 +14,7 @@ export default function PostDetailModal() {
     openContactModal,
     deletePost,
     shareContent,
+    openImageZoom,
     notify,
   } = useBreakr();
 
@@ -39,11 +40,11 @@ export default function PostDetailModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm grid place-items-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm grid place-items-center p-3 sm:p-5 overflow-y-auto"
       role="dialog"
       aria-modal="true"
     >
-      <div className="relative w-full max-w-[1000px] bg-breakr-card border-2 border-white/20 text-white grid lg:grid-cols-[1.3fr_0.7fr] overflow-hidden">
+      <div className="relative w-full max-w-[1180px] bg-breakr-card border-2 border-white/20 text-white grid lg:grid-cols-[1.65fr_0.65fr] overflow-hidden">
         <button
           onClick={() => setSelectedPostId(null)}
           className="absolute top-3 right-3 z-10 w-9 h-9 grid place-items-center bg-black/80 border border-white/25 hover:bg-breakr-lime hover:text-black transition"
@@ -52,13 +53,36 @@ export default function PostDetailModal() {
           <X className="w-4 h-4" />
         </button>
 
-        {/* Imagem Ampliada */}
-        <div className="bg-black flex items-center justify-center min-h-[300px] max-h-[78vh] p-2 overflow-hidden">
+        {/* Imagem Ampliada + Botão Ver em Tela Cheia / Tamanho Real */}
+        <div className="bg-black relative flex items-center justify-center min-h-[340px] sm:min-h-[500px] max-h-[82vh] p-2 overflow-hidden group">
           <img
             src={selectedPost.imageUrl}
             alt={selectedPost.caption || `Publicação de @${selectedPost.username}`}
-            className="max-w-full max-h-[74vh] w-auto h-auto object-contain block"
+            onClick={() =>
+              openImageZoom({
+                url: selectedPost.imageUrl,
+                username: selectedPost.username,
+                caption: selectedPost.caption,
+              })
+            }
+            title="Clique para abrir em tela cheia e ver no tamanho real"
+            className="max-w-full max-h-[78vh] w-auto h-auto object-contain block cursor-zoom-in"
           />
+
+          <button
+            type="button"
+            onClick={() =>
+              openImageZoom({
+                url: selectedPost.imageUrl,
+                username: selectedPost.username,
+                caption: selectedPost.caption,
+              })
+            }
+            className="absolute bottom-3 left-3 bg-black/85 hover:bg-breakr-lime hover:text-black border border-white/30 text-white px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5 transition"
+          >
+            <Maximize2 className="w-3.5 h-3.5" />
+            <span>Expandir / Tamanho Real</span>
+          </button>
         </div>
 
         {/* Detalhes e Votação */}

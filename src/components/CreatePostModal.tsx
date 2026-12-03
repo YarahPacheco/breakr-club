@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Flame,
   ImagePlus,
+  Maximize2,
   Palette,
   Upload,
   X,
@@ -24,6 +25,7 @@ export default function CreatePostModal() {
     activeCycle,
     canUserPostInUniverse,
     createPost,
+    openImageZoom,
   } = useBreakr();
 
   const [universe, setUniverse] = useState<Universe>(createModalUniverse);
@@ -329,11 +331,34 @@ export default function CreatePostModal() {
               <div className="border border-white/15 bg-breakr-card overflow-hidden">
                 <div className="aspect-[4/3] bg-[#0B0B0D] grid place-items-center overflow-hidden relative">
                   {previewUrl ? (
-                    <img
-                      src={previewUrl}
-                      alt="Preview card"
-                      className="w-full h-full object-cover"
-                    />
+                    <>
+                      <img
+                        src={previewUrl}
+                        alt="Preview card"
+                        onClick={() =>
+                          openImageZoom({
+                            url: previewUrl,
+                            username: currentUser.username,
+                            caption,
+                          })
+                        }
+                        className="w-full h-full object-cover cursor-zoom-in"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openImageZoom({
+                            url: previewUrl,
+                            username: currentUser.username,
+                            caption,
+                          })
+                        }
+                        className="absolute bottom-2.5 right-2.5 bg-black/85 hover:bg-breakr-lime hover:text-black border border-white/30 text-white px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1 transition"
+                      >
+                        <Maximize2 className="w-3 h-3" />
+                        <span>Expandir</span>
+                      </button>
+                    </>
                   ) : (
                     <span className="text-[11px] uppercase tracking-wider text-white/30 font-bold">
                       Sua foto aparecerá aqui

@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Heart,
   Link2,
+  Maximize2,
   Share2,
   Shield,
   Trash2,
@@ -26,6 +27,7 @@ export function ProfileView() {
     deleteOwnAccount,
     deletePost,
     shareContent,
+    openImageZoom,
     setView,
   } = useBreakr();
 
@@ -361,6 +363,22 @@ export function ProfileView() {
                     alt={post.caption}
                     className="w-full h-full object-cover group-hover:scale-105 transition"
                   />
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      openImageZoom({
+                        url: post.imageUrl,
+                        username: post.username,
+                        caption: post.caption,
+                      });
+                    }}
+                    className="absolute top-2 right-2 bg-black/80 hover:bg-breakr-lime hover:text-black border border-white/25 text-white w-8 h-8 grid place-items-center transition"
+                    title="Expandir imagem em tela cheia"
+                    aria-label="Expandir imagem em tela cheia"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" />
+                  </button>
                   {post.status === "pending" && (
                     <span className="absolute top-2 left-2 bg-amber-400 text-black px-2.5 py-0.5 text-[10px] font-extrabold uppercase inline-flex items-center gap-1">
                       <Clock className="w-3 h-3" /> Aguardando Aprovação

@@ -6,6 +6,7 @@ import {
   Crown,
   Flame,
   Heart,
+  Maximize2,
   Palette,
   Plus,
   Search,
@@ -28,6 +29,7 @@ export default function UniverseFeedView({ universe }: { universe: Universe }) {
     openProfile,
     setSelectedPostId,
     shareContent,
+    openImageZoom,
   } = useBreakr();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -376,6 +378,22 @@ export default function UniverseFeedView({ universe }: { universe: Universe }) {
                       alt={post.caption || `Post de @${post.username}`}
                       className="w-full max-h-[540px] object-cover block group-hover:scale-[1.02] transition duration-500"
                     />
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openImageZoom({
+                          url: post.imageUrl,
+                          username: post.username,
+                          caption: post.caption,
+                        });
+                      }}
+                      className="absolute top-2.5 right-2.5 bg-black/80 hover:bg-breakr-lime hover:text-black border border-white/25 text-white w-8 h-8 grid place-items-center transition"
+                      title="Expandir imagem em tela cheia"
+                      aria-label="Expandir imagem em tela cheia"
+                    >
+                      <Maximize2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
 
                   <div className="p-4 space-y-2.5">

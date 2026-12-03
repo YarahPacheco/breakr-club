@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Award, Crown, ExternalLink, Flame, Palette } from "lucide-react";
+import { Award, Crown, ExternalLink, Flame, Maximize2, Palette } from "lucide-react";
 import { useBreakr } from "@/context/BreakrContext";
 import { HallOfFameEntry } from "@/types/database";
 
@@ -12,6 +12,7 @@ function WinnersRow({
   winners,
   onOpenProfile,
   onOpenStore,
+  onExpandImage,
 }: {
   title: string;
   accent: "lime" | "red";
@@ -19,6 +20,7 @@ function WinnersRow({
   winners: HallOfFameEntry[];
   onOpenProfile: (u: string) => void;
   onOpenStore: (url: string) => void;
+  onExpandImage: (w: HallOfFameEntry) => void;
 }) {
   if (winners.length === 0) return null;
 
@@ -52,12 +54,27 @@ function WinnersRow({
               }`}
             >
               <div>
-                <div className="aspect-[16/10] bg-black relative overflow-hidden">
+                <div
+                  onClick={() => onExpandImage(winner)}
+                  className="aspect-[16/10] bg-black relative overflow-hidden cursor-zoom-in group"
+                >
                   <img
                     src={winner.imageUrl}
                     alt={winner.caption}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                   />
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onExpandImage(winner);
+                    }}
+                    className="absolute top-2.5 right-2.5 bg-black/80 hover:bg-breakr-lime hover:text-black border border-white/25 text-white w-8 h-8 grid place-items-center transition"
+                    title="Expandir imagem em tela cheia"
+                    aria-label="Expandir imagem em tela cheia"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" />
+                  </button>
                   <span
                     className={`absolute top-2.5 left-2.5 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider inline-flex items-center gap-1 ${
                       winner.rank === 1
@@ -120,7 +137,8 @@ function WinnersRow({
 }
 
 export default function HallOfFameView() {
-  const { hallOfFame, openProfile, openOfficialStore } = useBreakr();
+  const { hallOfFame, openProfile, openOfficialStore, openImageZoom } =
+    useBreakr();
 
   const groupedByCycle = useMemo(() => {
     const map = new Map<
@@ -206,6 +224,13 @@ export default function HallOfFameView() {
                   onOpenStore={(url) =>
                     openOfficialStore("hall_produto_oficial", url)
                   }
+                  onExpandImage={(w) =>
+                    openImageZoom({
+                      url: w.imageUrl,
+                      username: w.username,
+                      caption: w.caption,
+                    })
+                  }
                 />
 
                 <WinnersRow
@@ -216,6 +241,13 @@ export default function HallOfFameView() {
                   onOpenProfile={openProfile}
                   onOpenStore={(url) =>
                     openOfficialStore("hall_estampa_oficial", url)
+                  }
+                  onExpandImage={(w) =>
+                    openImageZoom({
+                      url: w.imageUrl,
+                      username: w.username,
+                      caption: w.caption,
+                    })
                   }
                 />
               </section>
