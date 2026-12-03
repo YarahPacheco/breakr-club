@@ -356,7 +356,7 @@ export default function UniverseFeedView({ universe }: { universe: Universe }) {
             )}
           </div>
         ) : (
-          <div className="masonry-grid">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-start">
             {filteredFeed.map((post) => {
               const liked = currentUser
                 ? post.likedByUserIds.includes(currentUser.id)
@@ -365,16 +365,16 @@ export default function UniverseFeedView({ universe }: { universe: Universe }) {
               return (
                 <article
                   key={post.id}
-                  className="masonry-item bg-breakr-card border border-white/15 hover:border-white/35 transition overflow-hidden"
+                  className="bg-breakr-card border border-white/15 hover:border-white/35 transition overflow-hidden"
                 >
                   <div
                     onClick={() => setSelectedPostId(post.id)}
-                    className="cursor-pointer overflow-hidden bg-black relative group"
+                    className="cursor-pointer overflow-hidden bg-[#121217] relative group"
                   >
                     <img
                       src={post.imageUrl}
                       alt={post.caption || `Post de @${post.username}`}
-                      className="w-full h-auto object-cover group-hover:scale-[1.02] transition duration-500"
+                      className="w-full max-h-[540px] object-cover block group-hover:scale-[1.02] transition duration-500"
                     />
                   </div>
 

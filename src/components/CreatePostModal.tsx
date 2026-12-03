@@ -28,11 +28,15 @@ export default function CreatePostModal() {
 
   const [universe, setUniverse] = useState<Universe>(createModalUniverse);
   const [previewUrl, setPreviewUrl] = useState<string>("");
+  const [imageBlob, setImageBlob] = useState<Blob | undefined>(undefined);
+  const [imageMime, setImageMime] = useState<string>("image/webp");
+  const [imageExt, setImageExt] = useState<string>("webp");
   const [compressedKB, setCompressedKB] = useState<number | null>(null);
   const [caption, setCaption] = useState("");
   const [rightsAccepted, setRightsAccepted] = useState(false);
   const [termsReaderOpen, setTermsReaderOpen] = useState(false);
   const [loadingImg, setLoadingImg] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -51,8 +55,11 @@ export default function CreatePostModal() {
     setError(null);
     setLoadingImg(true);
     try {
-      const result = await compressImageToWebP(file, 1200, 0.82);
+      const result = await compressImageToWebP(file, 1200, 0.84);
       setPreviewUrl(result.dataUrl);
+      setImageBlob(result.blob);
+      setImageMime(result.mimeType);
+      setImageExt(result.ext);
       setCompressedKB(result.sizeKB);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erro ao processar imagem.");
@@ -61,23 +68,33 @@ export default function CreatePostModal() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     setError(null);
-    const res = createPost({
-      universe,
-      imageUrl: previewUrl,
-      caption,
-      rightsAccepted,
-    });
-    if (!res.ok) {
-      setError(res.error || "Não foi possível publicar.");
-      return;
+    setSubmitting(true);
+    try {
+      const res = await createPost({
+        universe,
+        imageUrl: previewUrl,
+        imageBlob,
+        mimeType: imageMime,
+        ext: imageExt,
+        caption,
+        rightsAccepted,
+      });
+      if (!res.ok) {
+        setError(res.error || "Não foi possível publicar.");
+        return;
+      }
+      setPreviewUrl("");
+      setImageBlob(undefined);
+      setCompressedKB(null);
+      setCaption("");
+      setRightsAccepted(false);
+    } finally {
+      setSubmitting(false);
     }
-    setPreviewUrl("");
-    setCompressedKB(null);
-    setCaption("");
-    setRightsAccepted(false);
   };
 
   return (
@@ -284,7 +301,11 @@ export default function CreatePostModal() {
             <button
               type="submit"
               disabled={
-                !eligibility.allowed || !previewUrl || !rightsAccepted || loadingImg
+                !eligibility.allowed ||
+                !previewUrl ||
+                !rightsAccepted ||
+                loadingImg ||
+                submitting
               }
               className={`w-full py-4 font-extrabold uppercase tracking-wider text-[13px] transition disabled:opacity-35 ${
                 universe === "quebre"
@@ -292,7 +313,9 @@ export default function CreatePostModal() {
                   : "bg-breakr-red text-white hover:bg-white hover:text-black"
               }`}
             >
-              ENVIAR PARA APROVAÇÃO E RANKING →
+              {submitting
+                ? "PUBLICANDO IMAGEM..."
+                : "ENVIAR PARA APROVAÇÃO E RANKING →"}
             </button>
           </form>
 

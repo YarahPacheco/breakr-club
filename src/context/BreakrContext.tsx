@@ -124,9 +124,12 @@ interface BreakrContextValue {
   createPost: (data: {
     universe: Universe;
     imageUrl: string;
+    imageBlob?: Blob;
+    mimeType?: string;
+    ext?: string;
     caption: string;
     rightsAccepted: boolean;
-  }) => { ok: boolean; error?: string };
+  }) => Promise<{ ok: boolean; error?: string }>;
   deletePost: (postId: string) => void;
   canUserPostInUniverse: (universe: Universe) => { allowed: boolean; reason?: string };
 
@@ -1011,19 +1014,22 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     return { allowed: true };
   };
 
-  const createPost = (data: {
+  const createPost = async (data: {
     universe: Universe;
     imageUrl: string;
+    imageBlob?: Blob;
+    mimeType?: string;
+    ext?: string;
     caption: string;
     rightsAccepted: boolean;
-  }): { ok: boolean; error?: string } => {
+  }): Promise<{ ok: boolean; error?: string }> => {
     if (!currentUser) {
       return { ok: false, error: "Faça login para publicar." };
     }
     if (!activeCycle) {
       return { ok: false, error: "Não há ciclo ativo no momento." };
     }
-    if (!data.imageUrl) {
+    if (!data.imageUrl && !data.imageBlob) {
       return { ok: false, error: "Selecione uma imagem para sua publicação." };
     }
     if (!data.rightsAccepted) {
@@ -1043,36 +1049,63 @@ export function BreakrProvider({ children }: { children: React.ReactNode }) {
     const nowMs = Date.now();
 
     if (isSupabaseConfigured && supabase) {
-      (async () => {
-        let finalImgUrl = data.imageUrl;
-        try {
-          const resp = await fetch(data.imageUrl);
-          const blob = await resp.blob();
-          const filePath = `${currentUser.id}/${nowMs}.webp`;
-          const { error: upErr } = await supabase.storage
-            .from("posts-media")
-            .upload(filePath, blob, { contentType: "image/webp" });
-          if (!upErr) {
-            const { data: pub } = supabase.storage
-              .from("posts-media")
-              .getPublicUrl(filePath);
-            if (pub?.publicUrl) finalImgUrl = pub.publicUrl;
-          }
-        } catch {
-          // Mantém WebP otimizado caso bucket esteja privado
+      let finalImgUrl = data.imageUrl;
+      try {
+        const uploadBlob =
+          data.imageBlob || (await (await fetch(data.imageUrl)).blob());
+        const ext = (data.ext || "webp").replace(/[^a-z0-9]/gi, "").toLowerCase() || "webp";
+        const contentType = data.mimeType || uploadBlob.type || "image/webp";
+        const filePath = `${currentUser.id}/${nowMs}.${ext}`;
+
+        const { error: upErr } = await supabase.storage
+          .from("posts-media")
+          .upload(filePath, uploadBlob, { contentType, upsert: true });
+
+        if (upErr) {
+          return {
+            ok: false,
+            error: `Erro ao enviar imagem para a nuvem: ${upErr.message}`,
+          };
         }
 
-        await supabase.from("posts").insert({
-          cycle_id: activeCycle.id,
-          user_id: currentUser.id,
-          universe: data.universe,
-          image_url: finalImgUrl,
-          caption: data.caption.trim().slice(0, 240),
-          status: initialStatus,
-          author_rights_accepted: true,
-        });
-        await loadFromSupabase();
-      })();
+        const { data: pub } = supabase.storage
+          .from("posts-media")
+          .getPublicUrl(filePath);
+        if (pub?.publicUrl) {
+          finalImgUrl = pub.publicUrl;
+        }
+      } catch {
+        // Caso não consiga enviar ao bucket, mantém dataUrl validada
+      }
+
+      const { error: insertErr } = await supabase.from("posts").insert({
+        cycle_id: activeCycle.id,
+        user_id: currentUser.id,
+        universe: data.universe,
+        image_url: finalImgUrl,
+        caption: data.caption.trim().slice(0, 240),
+        status: initialStatus,
+        author_rights_accepted: true,
+      });
+
+      if (insertErr) {
+        return {
+          ok: false,
+          error: insertErr.message.includes("uniq_post_per_user")
+            ? "Limite de 1 publicação por aba neste ciclo já atingido!"
+            : `Não foi possível salvar a publicação: ${insertErr.message}`,
+        };
+      }
+
+      await loadFromSupabase();
+      setCreateModalOpen(false);
+      setView(data.universe);
+      notify(
+        initialStatus === "approved"
+          ? "Publicação publicada direto no ar!"
+          : "Recebido! Seu post entrou na fila de aprovação rápida da Breakr."
+      );
+      return { ok: true };
     }
 
     const newPost: Post = {

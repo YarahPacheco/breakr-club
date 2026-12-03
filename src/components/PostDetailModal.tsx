@@ -53,11 +53,11 @@ export default function PostDetailModal() {
         </button>
 
         {/* Imagem Ampliada */}
-        <div className="bg-black grid place-items-center min-h-[300px] max-h-[78vh] overflow-hidden">
+        <div className="bg-black flex items-center justify-center min-h-[300px] max-h-[78vh] p-2 overflow-hidden">
           <img
             src={selectedPost.imageUrl}
             alt={selectedPost.caption || `Publicação de @${selectedPost.username}`}
-            className="w-full h-full max-h-[78vh] object-contain"
+            className="max-w-full max-h-[74vh] w-auto h-auto object-contain block"
           />
         </div>
 
