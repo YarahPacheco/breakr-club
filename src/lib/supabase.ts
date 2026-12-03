@@ -13,7 +13,7 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
   : null;
 
 export const STORE_URL =
-  process.env.NEXT_PUBLIC_STORE_URL || "https://www.breakrstore.com.br";
+  process.env.NEXT_PUBLIC_STORE_URL || "https://breakrstore.com.br";
 
 export const INSTAGRAM_URL =
   process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://www.instagram.com/breakr2025/";

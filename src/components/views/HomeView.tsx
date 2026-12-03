@@ -67,14 +67,17 @@ export default function HomeView() {
           </h1>
 
           {/* Texto de apoio em alto contraste para leitura clara */}
-          <p className="mt-5 text-[15px] md:text-[17px] text-[#F4F4F0] font-medium max-w-[54ch] leading-relaxed">
+          <p className="mt-5 text-[15px] md:text-[17px] text-[#EDEDED] font-normal max-w-[54ch] leading-relaxed">
             O ponto de encontro de quem veste{" "}
-            <strong className="text-breakr-lime">Breakr</strong>.
-            <br />
-            Publique fotos vivendo no limite ou envie sua arte autoral para
-            inspirar novas estampas da marca. Os mais votados de cada ciclo
-            podem levar cupons, vouchers, peças oficiais e aparecerão nas redes
-            sociais da Breakr.
+            <strong className="font-bold text-breakr-lime">Breakr</strong>.
+            <span className="block mt-1">
+              Publique fotos vivendo no limite ou envie sua arte autoral para
+              inspirar novas estampas da marca.
+            </span>
+            <strong className="block mt-1.5 font-bold text-white">
+              Os mais votados de cada ciclo podem levar cupons, vouchers, peças
+              oficiais e aparecerão nas redes sociais da Breakr.
+            </strong>
           </p>
 
           <div className="mt-7 flex flex-wrap gap-3">
